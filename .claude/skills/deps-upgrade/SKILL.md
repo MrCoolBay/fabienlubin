@@ -62,14 +62,12 @@ Supprimer bat mettre à jour.
 sur les `<button>`. `@apply` dans un `<style>` de SFC exigerait une directive
 `@reference` : préférer les variables CSS du thème.
 
-**`overrides` de `package.json`** — trois épinglages, chacun à retirer dès
+**`overrides` de `package.json`** — deux épinglages, chacun à retirer dès
 que sa cause disparaît (vérifier par `npm ls <pkg> --all` puis un build) :
 
-- `unimport: 7.0.3` — **unimport 7.1.0 / 7.2.0 (publiés le 2026-12-15) cassent
-  le build** : `[unimport] failed to find "LazyIcon" imported from "#components"`.
-  Le composant global de `@nuxt/icon` est bien enregistré, c'est la résolution
-  par unimport qui échoue. Bisecté : Nuxt 4.5.2 → 4.7.1 et `@nuxt/icon` ne
-  sont pas en cause. Retirer l'override quand une 7.x corrigée sort.
+- (historique) `unimport: 7.0.3` posé le 2026-12-15 contre
+  `failed to find "LazyIcon"` (unimport 7.1.0 / 7.2.0) ; retiré le même jour
+  avec `@nuxt/icon`, devenu inutile. Le build passe avec unimport 7.2.1.
 - `tar` sous `@mapbox/node-pre-gyp` et `readdir-glob` sous `archiver` —
   CVE de dépendances de build (non atteignables à l'exécution), forcées pour
   garder `found 0 vulnerabilities`.
@@ -92,10 +90,19 @@ défaut lue depuis `process.env` : elle serait figée dans `.output/`. Vérifier
 grep -rl "$(grep NUXT_SMTP_PASS .env.example | cut -d= -f2)" .output || echo "pas de fuite"
 ```
 
-**Icônes** — `@nuxt/icon` tourne avec `fallbackToApi: false` et un bundle local.
-Toute nouvelle famille d'icônes exige d'installer `@iconify-json/<famille>` et
-de l'ajouter à `icon.serverBundle.collections` dans `nuxt.config.ts`, sinon
-l'icône ne s'affichera pas (et aucune requête externe ne la sauvera).
+**TypeScript** — rester en **6.x** tant que `vue-tsc` ne prend pas en charge
+TypeScript 7 (réécriture native : `vue-tsc` plante sur
+`Cannot read properties of undefined (reading 'Intrinsic')`). Dependabot est
+configuré pour ignorer `typescript` >= 7. `typescript-eslint` déclare
+`typescript <6.1.0` : vérifier sa plage avant de passer en 6.1.
+
+**Famille Nuxt SEO** — `@nuxtjs/robots`, `@nuxtjs/sitemap` et
+`nuxt-schema-org` partagent `nuxt-site-config` : les monter **ensemble**
+(robots 7 + sitemap 9 + schema-org 7 exigent `nuxt-site-config` 5). Séparément,
+chaque PR casse le build. Comparer ensuite `robots.txt`, `sitemap.xml` et le
+JSON-LD avec la production. schema-org 7 numérote les images par page : une
+image d'entité globale doit porter un `@id` absolu (voir `siteImage` dans
+`app/app.vue`).
 
 ## Second avis
 
