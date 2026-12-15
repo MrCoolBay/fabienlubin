@@ -11,7 +11,7 @@
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-b45309)](LICENSE)
 
 [![npm audit](https://img.shields.io/badge/npm_audit-0_vuln%C3%A9rabilit%C3%A9-16a34a)](#sécurité)
-[![Contrôles sécurité](https://img.shields.io/badge/contr%C3%B4les_s%C3%A9curit%C3%A9-72%2F72-16a34a)](#sécurité)
+[![Contrôles sécurité](https://img.shields.io/badge/contr%C3%B4les_s%C3%A9curit%C3%A9-79%2F79-16a34a)](#sécurité)
 
 [Site en ligne](https://www.fabienlubin.fr) · [Parcours](https://www.fabienlubin.fr/about) · [Projets](https://www.fabienlubin.fr/projects)
 
@@ -64,7 +64,7 @@ npm run dev          # http://localhost:3000
 | `npm run lint` · `npm run lint:fix` | ESLint |
 | `npm run typecheck` | Vérification des types |
 | `npm audit` | Référence attendue : `found 0 vulnerabilities` |
-| `.claude/skills/security-audit/run.sh` | 72 contrôles de sécurité |
+| `.claude/skills/security-audit/run.sh` | 79 contrôles de sécurité |
 | `node .claude/tools/sync-agent-docs.mjs` | Régénère les instructions par outil |
 
 ## Structure
@@ -105,7 +105,7 @@ La posture complète et les risques résiduels assumés sont documentés dans
   par notre propre API. Le navigateur ne parle qu'à notre origine.
 
 ```bash
-.claude/skills/security-audit/run.sh   # attendu : 72 PASS / 0 FAIL
+.claude/skills/security-audit/run.sh   # attendu : 79 PASS / 0 FAIL
 ```
 
 Le harness monte un relais SMTP factice : **aucun mail ne part vers une vraie
@@ -132,14 +132,33 @@ node .claude/tools/ai-council.mjs --status
 
 ## Déploiement
 
-Hébergé sur Vercel, déploiement automatique sur `main`. Variables requises :
+Auto-hébergé : conteneur Node 24 déployé par **Coolify** (Traefik en frontal)
+sur un serveur Contabo. Ne pas exposer le port Node directement : Traefik est ce
+qui rend `X-Forwarded-For` fiable (voir `SECURITY.md`).
 
 | Variable | Rôle |
 | --- | --- |
-| `NUXT_PUBLIC_SITE_URL` | URL canonique (sitemap, robots, Open Graph) |
+| `NUXT_PUBLIC_SITE_URL` | URL canonique (sitemap, robots, Open Graph, redirection apex → www) |
 | `NUXT_SMTP_HOST` · `NUXT_SMTP_PORT` | Relais SMTP (587 STARTTLS, 465 TLS direct) |
 | `NUXT_SMTP_USER` · `NUXT_SMTP_PASS` | Compte SMTP authentifié |
 | `NUXT_SMTP_TO` | Destinataire du formulaire de contact |
+| `NUXT_UMAMI_HOST` | *Optionnel.* URL **interne** de l'instance Umami (ex. `http://umami:3000`) |
+| `NUXT_PUBLIC_UMAMI_WEBSITE_ID` | *Optionnel.* Identifiant du site dans Umami |
+| `NUXT_PUBLIC_VERIFICATION_GOOGLE` · `…_BING` | *Optionnel.* Jetons Search Console / Bing Webmaster Tools |
+| `NUXT_INDEXNOW_KEY` | *Optionnel.* Clé IndexNow (`/indexnow.txt`) |
+
+### Mesure d'audience (Umami sur Coolify)
+
+1. Coolify → *New resource* → service **Umami** (PostgreSQL inclus), sur le même
+   réseau Docker que le site. Lui donner un domaine (ex. `stats.fabienlubin.fr`)
+   uniquement pour accéder au tableau de bord.
+2. Dans Umami : *Settings → Websites → Add website* (`www.fabienlubin.fr`),
+   copier le *Website ID*.
+3. Sur le site : `NUXT_UMAMI_HOST=http://<nom-du-service-umami>:3000` et
+   `NUXT_PUBLIC_UMAMI_WEBSITE_ID=<id>`, puis redéployer.
+
+Le navigateur ne parle qu'à `www.fabienlubin.fr/stats/*` : aucun domaine tiers,
+CSP inchangée, pas de cookie.
 
 ## Licence
 

@@ -15,7 +15,7 @@ pas de base de données. La seule surface d'écriture est `POST /api/contact`.
 nvm use    # Node 24 LTS via .nvmrc
 ```
 
-**Un seul runtime : Node 24.** C'est celui que sert Vercel en production, donc
+**Un seul runtime : Node 24.** C'est celui de l'image de production (Coolify), donc
 `.nvmrc` et `engines.node` s'y tiennent. Cette égalité dev/prod n'est pas
 cosmétique : deux bugs de ce projet venaient d'un décalage de version de Node.
 
@@ -38,7 +38,7 @@ Pièges déjà rencontrés :
 | `npm run lint` / `npm run lint:fix` | ESLint |
 | `npm run typecheck` | `vue-tsc` |
 | `npm audit` | référence : **`found 0 vulnerabilities`** |
-| `.claude/skills/security-audit/run.sh` | 72 contrôles de sécurité, référence **72 PASS / 0 FAIL** |
+| `.claude/skills/security-audit/run.sh` | 79 contrôles de sécurité, référence **79 PASS / 0 FAIL** |
 | `node .claude/tools/ai-council.mjs --status` | revue croisée multi-modèles |
 | `node .claude/tools/sync-agent-docs.mjs --check` | vérifie que les fichiers dérivés sont à jour |
 
@@ -51,7 +51,8 @@ Le code applicatif est sous **`app/`**, le code serveur reste à la **racine**.
 
 ```
 app/{app,error}.vue  app/assets/css/main.css  app/{components,layouts,pages}/
-server/{api,plugins,utils}/
+app/data/            # contenu : projets (études de cas), navigation
+server/{api,middleware,plugins,routes,utils}/
 public/
 ```
 
@@ -117,7 +118,36 @@ et n'en a pas besoin.
 **Aucune ressource tierce dans le navigateur.** La CSP est en `default-src
 'self'` et `img-src 'self' data:`. Les cartes GitHub toutes faites
 (github-readme-stats, ghchart…) sont des images distantes : elles seraient
-bloquées. Passer par une route serveur, comme pour le résumé GitHub.
+bloquées. Passer par une route serveur, comme pour le résumé GitHub. Même
+règle pour les polices (paquets `@fontsource-variable/*`, servis par Vite) et
+la mesure d'audience (relais `server/routes/stats/`, voir plus bas).
+
+### Hébergement : Coolify (Traefik devant l'application)
+
+Le site tourne en conteneur sur un serveur Contabo, déployé par Coolify.
+Traefik supprime les `X-Forwarded-*` envoyés par un client non approuvé et
+pose l'IP réelle : `getRequestIP(event, { xForwardedFor: true })` est fiable
+**tant que le port Node n'est pas exposé directement** sur l'hôte.
+
+### Mesure d'audience : Umami auto-hébergé
+
+- `server/routes/stats/script.js.get.ts` sert le traceur, `stats/api/send.post.ts`
+  relaie la collecte vers l'instance **interne** (`NUXT_UMAMI_HOST`). Taille
+  bornée (8 Ko) avant lecture, débit par IP, **aucun cookie transmis**.
+- Sans `NUXT_UMAMI_HOST` / `NUXT_PUBLIC_UMAMI_WEBSITE_ID`, les deux routes
+  répondent 404 et aucun script n'est injecté.
+- Événements : attributs `data-umami-event` sur les liens et boutons ;
+  `umami.track('contact-envoye')` après un envoi réussi, **jamais** de donnée
+  du formulaire dans un événement.
+- Umami ne pose ni cookie ni stockage local : ne pas activer d'option qui en
+  écrirait, sinon le consentement devient obligatoire (CNIL, art. 82).
+
+### Normalisation d'URL : `server/middleware/redirects.ts`
+
+308 de l'apex vers `www`, des majuscules vers les minuscules, et suppression
+du slash final. Elle vit dans l'application pour ne pas dépendre d'une
+configuration de proxy. Ne pas l'appliquer à `/api`, `/stats`, `/_nuxt` ni
+aux fichiers.
 
 ## SEO — invariants à ne pas casser
 
@@ -125,7 +155,13 @@ bloquées. Passer par une route serveur, comme pour le résumé GitHub.
   toutes les pages canoniques vers l'accueil et invite les moteurs à
   désindexer le reste. La canonical est calculée par route dans `app/app.vue`.
 - **`SITE_URL` désigne `https://www.fabienlubin.fr`**, pas l'apex : celui-ci
-  redirige en 308 et tout signal qui le traverse se dilue.
+  redirige en 308 (middleware `redirects`) et tout signal qui le traverse se
+  dilue.
+- **Une étude de cas par projet** (`/projects/<slug>`), générée depuis
+  `app/data/projects.ts`, qui alimente aussi le sitemap, le JSON-LD
+  (`TechArticle`) et `llms.txt`. Ajouter un projet = ajouter une entrée.
+  Le `summary` est une réponse directe et autoportante : c'est le passage que
+  les moteurs génératifs citent.
 - **Chaque page a un titre et une description uniques**, via `useSeoMeta`. Des
   descriptions dupliquées valent une absence de description.
 - **`public/og-image.png` doit exister** en 1200×630. Régénération :
@@ -139,11 +175,16 @@ bloquées. Passer par une route serveur, comme pour le résumé GitHub.
 - **Aucune adresse postale dans le JSON-LD.** Le signal géographique passe par
   `areaServed`. Le siège est une adresse personnelle.
 - **Les crawlers d'IA sont autorisés volontairement** dans `robots.groups`, et
-  `public/llms.txt` résume le site pour eux. C'est un choix de visibilité, pas
-  un oubli.
-- **Budget de l'écran de chargement : ~1,2 s maximum**, sans verrou
-  `overflow: hidden` sur le body. Il faisait 5,8 s en calque blanc opaque, ce
-  qui mesurait le calque comme Largest Contentful Paint.
+  `/llms.txt` + `/llms-full.txt` (générés par `server/utils/llms.ts`) résument
+  le site pour eux. C'est un choix de visibilité, pas un oubli.
+- **Pas d'écran de chargement, pas de contenu masqué au rendu serveur.** Les
+  animations d'entrée sont en CSS (`.reveal`, `.reveal-scroll`) et ne touchent
+  jamais la lisibilité : le HTML servi est visible tel quel. `@vueuse/motion`
+  a été retiré parce qu'il rendait le contenu en `opacity: 0` jusqu'à
+  l'hydratation, ce qui retardait le LCP.
+- **Vérifications moteurs** : `NUXT_PUBLIC_VERIFICATION_GOOGLE` et
+  `NUXT_PUBLIC_VERIFICATION_BING` posent les balises meta ; `NUXT_INDEXNOW_KEY`
+  active `/indexnow.txt` et `node scripts/indexnow.mjs`.
 
 ## Secrets
 
@@ -168,35 +209,39 @@ requête externe ne compense. Familles disponibles : `logos`, `mdi`,
 
 Interface et commentaires de code en **français**, accents inclus.
 
-### Charte graphique
+### Charte graphique — « salle de contrôle »
 
-Les couleurs passent **uniquement** par les jetons définis dans
-`app/assets/css/main.css`. Ne jamais écrire de couleur Tailwind brute
-(`amber-*`, `zinc-*`) ni d'hexadécimal dans un composant : le violet précédent
-était éparpillé sur 31 occurrences, ce qui rendait tout changement de charte
-incomplet.
+Thème sombre unique. Les couleurs passent **uniquement** par les jetons de
+`app/assets/css/main.css` : jamais de couleur Tailwind brute (`amber-*`,
+`zinc-*`) ni d'hexadécimal dans un composant (98 occurrences ont été
+retirées en v3). Seule exception assumée : les couleurs de langages de
+`GitHubPanel`, qui sont des données GitHub.
 
 | Jeton | Rôle |
 | --- | --- |
-| `ink`, `ink-soft`, `ink-muted` | encre des titres, du corps, des libellés secondaires |
-| `accent-700` | texte courant et aplats de boutons **sur fond clair** |
-| `accent-600` | aplats décoratifs, icônes, gros titres — **pas** de petit texte |
-| `accent-400` / `accent-500` | accents **sur fond sombre** |
-| `shell`, `shell-bar` | fonds des blocs « terminal » |
+| `canvas`, `surface`, `surface-2` | fonds, du plus profond au plus proche |
+| `line` | filets décoratifs |
+| `line-strong` | bordures de champs et de composants (≥ 3:1) |
+| `ink`, `ink-soft`, `ink-muted` | titres, corps, libellés secondaires |
+| `accent-300…600` | ambre de marque ; boutons `bg-accent-400 text-canvas` |
+| `signal-300…500` | la donnée : graphes, flux, puces |
+| `dot-*`, `success`, `danger` | pastilles de fenêtre et états |
 
-Contraintes de contraste mesurées, à ne pas casser : `accent-600` n'atteint que
-**3,19:1** sur blanc — insuffisant pour du texte courant (AA exige 4,5:1), mais
-valide pour un aplat ou une icône (seuil 3:1). `accent-700` donne 5,02:1 et
-convient au texte comme au fond de bouton avec libellé blanc.
+Contrastes mesurés (tableau complet en tête de `main.css`) : tout texte est
+≥ 5,6:1 sur tous les fonds. Toute nouvelle couleur de texte se mesure avant
+d'être ajoutée.
 
-**Pas de dégradés deux-tons.** Les titres sont des aplats `text-ink` ; les
-sections sont séparées par un filet neutre avec une amorce d'accent de 4 rem.
+Typographie : `font-display` (Space Grotesk) pour les titres, `font-mono`
+(JetBrains Mono) pour l'esthétique terminal, pile système pour le corps.
 
 ### Structure visuelle
 
-Esthétique « terminal » : conteneurs `bg-shell rounded-xl overflow-hidden` avec
-barre à trois pastilles, animations d'entrée `v-motion` (`@vueuse/motion`).
-`PageHeader` porte le `h1` de chaque page — une page, un seul `h1`.
+Conteneur fenêtre `<AppWindow title="…">` (barre à trois pastilles),
+`<SectionTitle index="01" eyebrow="…">` pour les sections numérotées,
+`<CtaBand source="…">` en bas de chaque page. `PageHeader` porte le `h1`
+de chaque page — une page, un seul `h1`. Le hero est `DataFlow.vue`, un
+graphe SVG animé en SMIL, déterministe (aucun `Math.random`, sinon erreur
+d'hydratation).
 
 ### Contenu
 
@@ -204,7 +249,9 @@ Le site est à la fois CV et vitrine de l'auto-entreprise : toute page doit
 laisser visible la disponibilité en freelance et un chemin vers `/contact`.
 Les expériences et formations de `app/pages/about.vue` doivent rester
 conformes au CV réel — ne jamais inventer de mission, de client, de chiffre ou
-d'outil.
+d'outil (missions France CyberDefense validées par le propriétaire le
+2026-12-15). Pour Nash, ne publier que ce que just-nash.com affiche déjà :
+c'est un produit en développement, cofondé avec un associé.
 
 ## Git
 
