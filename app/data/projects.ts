@@ -65,9 +65,9 @@ export const projects: Project[] = [
         title: 'Le problème',
         body: [
           'Une grande partie des réunions sert à partager du contexte, aligner des '
-          + 'positions et confirmer des décisions. Ce travail compte ; y passer sa '
-          + 'semaine, non. Et ce qui a été décidé finit dispersé entre des notes et '
-          + 'des relances.',
+          + 'positions et confirmer des décisions. Ce travail compte, mais il mange '
+          + 'des semaines entières, et ce qui a été décidé finit éparpillé entre '
+          + 'des notes et des relances.',
         ],
       },
       {
@@ -133,12 +133,12 @@ export const projects: Project[] = [
     updated: '2026-12-15',
     sections: [
       {
-        title: 'La thèse',
+        title: 'L\'idée de départ',
         body: [
-          'Les outils concurrents isolent chaque agent dans une copie de travail. '
-          + 'L\'isolement supprime les collisions, mais rend la coordination '
-          + 'impossible : chaque agent est aveugle aux autres par construction. '
-          + 'Trame fait le pari inverse : répertoire partagé, coordination imposée.',
+          'Les outils du même genre isolent chaque agent dans sa propre copie de '
+          + 'travail. Ça évite les collisions, mais aucun agent ne voit ce que font '
+          + 'les autres. Avec Trame, j\'ai voulu un seul répertoire partagé et une '
+          + 'coordination obligatoire.',
         ],
       },
       {
@@ -149,16 +149,17 @@ export const projects: Project[] = [
           + 'fichier qui appelle l\'ancien nom. Deux fichiers différents : aucun '
           + 'verrou par fichier ne voit rien, et pourtant le projet est cassé.',
           'Trame détecte cette lecture périmée au moment de l\'écriture et en '
-          + 'informe l\'agent, qui relit et s\'adapte. Il ne bloque pas : il informe.',
+          + 'prévient l\'agent, qui relit le fichier et corrige son travail. '
+          + 'L\'écriture n\'est pas bloquée.',
         ],
       },
       {
         title: 'Choix techniques',
         body: [
-          'Un seul binaire Rust, sans compte, sans serveur, sans cloud. Les '
-          + 'décisions de conception sont tracées dans des ADR, et les mesures '
-          + 'sont publiées avec leurs limites : le dépôt indique noir sur blanc '
-          + 'ce que l\'outil fait aujourd\'hui et ce qu\'il ne fait pas encore.',
+          'Un seul binaire Rust qui tourne sur la machine, sans compte ni serveur. '
+          + 'J\'ai noté chaque décision de conception dans des ADR, et le dépôt '
+          + 'dit clairement ce que l\'outil sait faire aujourd\'hui et ce qui '
+          + 'manque encore.',
         ],
       },
     ],
@@ -189,9 +190,8 @@ export const projects: Project[] = [
       {
         title: 'Le besoin',
         body: [
-          'Donner à un établissement ancré dans sa ville une présence en ligne '
-          + 'simple à consulter sur mobile : ce qu\'on y boit, à quoi ressemble le '
-          + 'lieu, quand il est ouvert et comment s\'y rendre.',
+          'Le bar voulait un site simple à consulter sur un téléphone : ce qu\'on '
+          + 'y boit, à quoi ressemble le lieu, quand c\'est ouvert et comment y aller.',
         ],
       },
       {
@@ -246,7 +246,7 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: 'Vérifié, pas déclaré',
+        title: 'Des tests qu\'on peut rejouer',
         body: [
           'Une campagne de 79 tests boîte noire tourne contre le build de '
           + 'production avec un relais SMTP factice : en-têtes, exposition de '

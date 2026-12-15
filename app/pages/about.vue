@@ -1,85 +1,83 @@
 <template>
-  <main class="mx-auto max-w-6xl">
+  <main>
     <PageHeader
-      title="Parcours"
-      path="about"
-      subtitle="Développeur full-stack, cofondateur de Nash, alternant en cyberdéfense et sapeur-pompier volontaire. Ce qui relie tout ça : construire des systèmes fiables pour des situations qui ne pardonnent pas l'approximation."
+      title="Mon parcours"
+      path="parcours"
+      subtitle="Développeur full-stack, cofondateur de Nash, en alternance chez France CyberDefense, et sapeur-pompier volontaire depuis 2021. Je suis disponible en freelance pour vos projets."
     />
 
-    <div class="grid grid-cols-1 gap-16 lg:grid-cols-[1.4fr_1fr]">
-      <section aria-labelledby="titre-experiences">
-        <h2 id="titre-experiences" class="text-2xl font-semibold">Expériences</h2>
+    <section aria-labelledby="titre-experiences">
+      <h2 id="titre-experiences" class="border-b-2 border-ink pb-3 text-xl font-semibold">Expériences</h2>
 
-        <ol class="mt-10 space-y-12">
-          <li
-            v-for="job in experiences"
-            :key="job.company + job.role"
-            class="reveal-scroll relative border-l border-line pl-8"
-          >
-            <span
-              class="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full ring-4 ring-canvas"
-              :class="job.current ? 'bg-accent-400' : 'bg-line-strong'"
-            />
-            <p class="font-mono text-xs tracking-wide text-ink-muted uppercase">{{ job.period }}</p>
-            <h3 class="mt-2 text-lg font-semibold">{{ job.role }}</h3>
-            <p class="font-mono text-sm text-signal-400">{{ job.company }}</p>
-            <ul class="mt-4 space-y-2 leading-relaxed">
+      <!-- Mobile d'abord : période au-dessus du poste ; à partir de `md`, la
+           période passe dans une colonne à gauche, comme une frise. -->
+      <ol>
+        <li
+          v-for="job in experiences"
+          :key="job.company + job.role"
+          class="grid grid-cols-1 gap-x-10 gap-y-2 border-b border-line py-7 md:grid-cols-[12rem_minmax(0,1fr)]"
+        >
+          <p class="font-mono text-sm text-ink-muted md:pt-1.5">
+            {{ job.period }}<span v-if="job.current" class="ml-2 text-success md:mt-1 md:ml-0 md:block">en cours</span>
+          </p>
+          <div class="min-w-0">
+            <h3 class="font-mono text-xl font-semibold">
+              <a
+                v-if="job.company === 'Nash'"
+                :href="nashUrl('parcours')"
+                target="_blank"
+                rel="noopener"
+                class="underline decoration-accent-600 decoration-2 underline-offset-4"
+                data-umami-event="nash"
+                data-umami-event-placement="parcours"
+              >Nash ↗</a>
+              <template v-else>{{ job.company }}</template>
+            </h3>
+            <p class="text-ink">{{ job.role }}</p>
+            <ul class="mt-4 max-w-3xl space-y-2 leading-relaxed">
               <li v-for="task in job.tasks" :key="task" class="flex gap-3">
-                <span class="text-accent-400">›</span>
+                <span class="font-mono text-accent-700" aria-hidden="true">-</span>
                 <span>{{ task }}</span>
               </li>
             </ul>
-          </li>
-        </ol>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <div class="mt-20 grid grid-cols-1 gap-14 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)]">
+      <section aria-labelledby="titre-outils">
+        <h2 id="titre-outils" class="border-b-2 border-ink pb-3 text-xl font-semibold">Outils</h2>
+        <ul class="mt-5 space-y-2 font-mono text-sm text-ink">
+          <li v-for="skill in skills" :key="skill">{{ skill }}</li>
+        </ul>
       </section>
 
-      <div class="space-y-12">
-        <section class="reveal" style="--delay: 120ms" aria-labelledby="titre-competences">
-          <h2 id="titre-competences" class="sr-only">Compétences</h2>
-          <AppWindow title="~/skills">
-            <div class="space-y-3 p-6 font-mono text-sm">
-              <p>
-                <span class="text-success">➜</span>
-                <span class="text-signal-400"> skills</span> --list
-              </p>
-              <ul class="space-y-2 pl-4">
-                <li v-for="skill in skills" :key="skill" class="flex items-center gap-2.5 text-ink">
-                  <span class="h-1.5 w-1.5 rounded-full bg-accent-400" />
-                  {{ skill }}
-                </li>
-              </ul>
-            </div>
-          </AppWindow>
-        </section>
+      <section aria-labelledby="titre-formation">
+        <h2 id="titre-formation" class="border-b-2 border-ink pb-3 text-xl font-semibold">Formation</h2>
+        <ul class="mt-5 space-y-5">
+          <li v-for="item in education" :key="item.title">
+            <p class="font-mono text-sm text-ink-muted">{{ item.year }}</p>
+            <p class="font-semibold text-ink">{{ item.title }}</p>
+            <p class="text-sm">{{ item.school }}</p>
+          </li>
+        </ul>
+      </section>
 
-        <section class="reveal-scroll" aria-labelledby="titre-formation">
-          <h2 id="titre-formation" class="text-2xl font-semibold">Formation</h2>
-          <ul class="mt-6 space-y-6">
-            <li v-for="item in education" :key="item.title">
-              <p class="font-mono text-xs tracking-wide text-ink-muted uppercase">{{ item.year }}</p>
-              <p class="mt-1 font-medium text-ink">{{ item.title }}</p>
-              <p class="text-sm">{{ item.school }}</p>
-            </li>
-          </ul>
-        </section>
-
-        <section class="reveal-scroll" aria-labelledby="titre-langues">
-          <h2 id="titre-langues" class="text-2xl font-semibold">Langues</h2>
-          <ul class="mt-5 space-y-2">
-            <li>Français — langue maternelle</li>
-            <li>Anglais — B2 (TOEIC)</li>
-          </ul>
-        </section>
-      </div>
-    </div>
-
-    <div class="mt-24">
-      <CtaBand source="parcours" />
+      <section aria-labelledby="titre-langues">
+        <h2 id="titre-langues" class="border-b-2 border-ink pb-3 text-xl font-semibold">Langues</h2>
+        <ul class="mt-5 space-y-2">
+          <li>Français, langue maternelle</li>
+          <li>Anglais, niveau B2 (TOEIC)</li>
+        </ul>
+      </section>
     </div>
   </main>
 </template>
 
 <script setup>
+import { nashUrl } from '~/data/site'
+
 useSeoMeta({
   title: 'Parcours et compétences',
   description:
@@ -106,9 +104,9 @@ useSchemaOrg([
 
 const experiences = [
   {
-    role: 'Cofondateur — Conception et développement',
+    role: 'Cofondateur, je conçois et développe la plateforme',
     company: 'Nash',
-    period: '2026 — présent',
+    period: 'Depuis 2026',
     current: true,
     tasks: [
       'Cofondation de Nash, SaaS B2B où des agents IA négocient les réunions pour leurs participants',
@@ -117,9 +115,9 @@ const experiences = [
     ],
   },
   {
-    role: 'Alternance — Développeur full-stack',
+    role: 'Développeur full-stack en alternance',
     company: 'France CyberDefense',
-    period: 'Décembre 2025 — présent',
+    period: 'Depuis décembre 2025',
     current: true,
     tasks: [
       "Développement d'outils internes pour les équipes de supervision",
@@ -129,9 +127,9 @@ const experiences = [
     ],
   },
   {
-    role: 'Alternance — Développeur full-stack',
+    role: 'Développeur full-stack en alternance',
     company: 'Agreego',
-    period: 'Février 2025 — décembre 2025',
+    period: 'Février à décembre 2025',
     tasks: [
       'Développement de fonctionnalités front-end et back-end pour des solutions internes',
       "Conception d'API performantes en Next.js et intégration de services externes (Google Maps)",
@@ -140,9 +138,9 @@ const experiences = [
     ],
   },
   {
-    role: 'Stage — Développeur full-stack',
+    role: 'Développeur full-stack en stage',
     company: 'HK-Tech',
-    period: 'Juin — août 2024',
+    period: 'Juin à août 2024',
     tasks: [
       "Développement d'interfaces web modernes avec Vue.js et Nuxt",
       'Modules back-end en Python avec FastAPI pour automatiser des traitements de données',
@@ -152,7 +150,7 @@ const experiences = [
   {
     role: 'Sapeur-pompier volontaire',
     company: 'SDIS de la Marne',
-    period: 'Septembre 2021 — présent',
+    period: 'Depuis septembre 2021',
     current: true,
     tasks: [
       'Interventions de secours à personnes, incendies et opérations diverses',
@@ -177,12 +175,12 @@ const education = [
   {
     year: 'En cours',
     title: 'Master 1 Informatique',
-    school: 'ESGI — École supérieure de génie informatique, Reims',
+    school: 'ESGI, École supérieure de génie informatique, Reims',
   },
   {
     year: 'Obtenu en 2026',
     title: 'Bachelor Informatique',
-    school: 'ESGI — École supérieure de génie informatique, Reims',
+    school: 'ESGI, École supérieure de génie informatique, Reims',
   },
   {
     year: '2023',

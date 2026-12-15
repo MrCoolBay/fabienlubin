@@ -225,8 +225,8 @@ export default defineNuxtConfig({
         { name: 'twitter:image', content: `${SITE_URL}/og-image.png` },
         { name: 'twitter:image:alt', content: 'Fabien Lubin — développeur full-stack freelance à Reims' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'theme-color', content: '#0a0c10' },
-        { name: 'color-scheme', content: 'dark' },
+        { name: 'theme-color', content: '#fbfaf7' },
+        { name: 'color-scheme', content: 'light' },
         { name: 'author', content: 'Fabien Lubin' },
       ],
       link: [

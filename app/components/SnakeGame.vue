@@ -1,5 +1,5 @@
 <template>
-  <div class="relative mx-auto aspect-square w-full max-w-[400px] bg-canvas">
+  <div class="relative mx-auto aspect-square w-full max-w-[400px] bg-paper">
     <canvas
       ref="gameCanvas"
       class="h-full w-full border border-line"
@@ -9,16 +9,16 @@
       aria-label="Jeu du serpent : se dirige avec les flèches du clavier"
     />
 
-    <div class="absolute top-3 left-3 font-mono text-sm text-success">
+    <div class="absolute top-3 left-3 font-mono text-sm text-ink">
       score: {{ score }}
     </div>
 
-    <div v-if="gameOver" class="absolute inset-0 flex items-center justify-center bg-canvas/85">
+    <div v-if="gameOver" class="absolute inset-0 flex items-center justify-center bg-paper/90">
       <div class="text-center font-mono">
         <p class="mb-4 text-2xl font-bold text-danger">GAME OVER</p>
         <button
           type="button"
-          class="rounded-sm bg-accent-400 px-4 py-2 text-canvas hover:bg-accent-300"
+          class="cursor-pointer bg-ink px-4 py-2 text-paper hover:bg-ink-soft"
           @click="startGame"
         >
           rejouer()
@@ -43,10 +43,10 @@ const gameSpeed = ref(150)
 const palette = { bg: '', grid: '', snake: '', food: '' }
 function readPalette() {
   const css = getComputedStyle(document.documentElement)
-  palette.bg = css.getPropertyValue('--color-canvas').trim()
-  palette.grid = css.getPropertyValue('--color-surface-2').trim()
-  palette.snake = css.getPropertyValue('--color-signal-400').trim()
-  palette.food = css.getPropertyValue('--color-accent-400').trim()
+  palette.bg = css.getPropertyValue('--color-paper').trim()
+  palette.grid = css.getPropertyValue('--color-line').trim()
+  palette.snake = css.getPropertyValue('--color-ink').trim()
+  palette.food = css.getPropertyValue('--color-accent-600').trim()
 }
 
 // Refs

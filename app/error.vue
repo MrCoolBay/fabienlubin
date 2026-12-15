@@ -1,16 +1,16 @@
 <template>
   <NuxtLayout>
-    <main class="mx-auto grid grid-cols-1 max-w-5xl items-center gap-12 py-10 lg:grid-cols-[1fr_1fr]">
-      <div class="reveal">
-        <p class="font-mono text-sm text-ink-muted"><span class="text-signal-400">~/</span>{{ error.statusCode }}</p>
-        <h1 class="mt-4 font-mono text-7xl font-bold text-accent-400">{{ error.statusCode }}</h1>
-        <p class="mt-6 font-mono text-sm">
-          <span class="text-danger">throw new</span>
-          <span class="text-accent-400"> Error</span>(<span class="text-success">{{ message }}</span>)
+    <main class="grid grid-cols-1 items-start gap-14 py-6 lg:grid-cols-2">
+      <div>
+        <!-- Le chemin est rendu par interpolation Vue : échappé, jamais du HTML. -->
+        <p class="font-mono text-sm break-all text-ink-muted">
+          <span class="text-accent-700">/</span>FabienLubin<span class="text-accent-700">&gt;</span> cd {{ path }}
         </p>
+        <p class="mt-2 font-mono text-sm text-danger">{{ message }}</p>
+        <h1 class="mt-8 font-mono text-7xl font-bold text-ink">{{ error.statusCode }}</h1>
         <p class="mt-6 max-w-md text-lg leading-relaxed">{{ description }}</p>
 
-        <div class="mt-9 flex flex-wrap gap-3">
+        <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4 font-mono text-sm">
           <!--
             Un simple <NuxtLink to="/"> ne suffit pas : tant que `clearError()`
             n'a pas été appelé, Nuxt reste sur la page d'erreur. Le `href` est
@@ -19,36 +19,25 @@
           -->
           <NuxtLink
             to="/"
-            class="inline-flex items-center gap-2 rounded-lg bg-accent-400 px-5 py-3 font-mono text-sm font-medium text-canvas hover:bg-accent-300"
+            class="bg-ink px-5 py-3 font-semibold text-paper hover:bg-ink-soft"
             @click.prevent="goTo('/')"
-          >
-            cd ~
-          </NuxtLink>
-          <NuxtLink
-            to="/projects"
-            class="inline-flex items-center gap-2 rounded-lg border border-line-strong px-5 py-3 font-mono text-sm text-ink hover:border-accent-400 hover:text-accent-400"
-            @click.prevent="goTo('/projects')"
-          >
-            ls ~/projects
-          </NuxtLink>
+          >retour à l'accueil</NuxtLink>
+          <NuxtLink to="/projects" class="link" @click.prevent="goTo('/projects')">voir les projets</NuxtLink>
         </div>
       </div>
 
       <!-- Easter egg : en attendant de retrouver son chemin, une partie de Snake. -->
-      <div class="reveal" style="--delay: 120ms">
-        <AppWindow title="snake.ts — les flèches pour jouer">
-          <SnakeGame v-if="playing" />
-          <div v-else class="flex aspect-square max-h-[400px] w-full items-center justify-center bg-canvas">
-            <button
-              type="button"
-              class="rounded-lg border border-line-strong px-5 py-3 font-mono text-sm text-ink hover:border-accent-400 hover:text-accent-400"
-              data-umami-event="snake"
-              @click="playing = true"
-            >
-              ./snake --start
-            </button>
-          </div>
-        </AppWindow>
+      <div>
+        <SnakeGame v-if="playing" />
+        <div v-else class="mx-auto flex aspect-square w-full max-w-[400px] items-center justify-center border border-line">
+          <button
+            type="button"
+            class="cursor-pointer border border-line-strong px-5 py-3 font-mono text-sm text-ink hover:border-ink"
+            data-umami-event="snake"
+            @click="playing = true"
+          >./snake --start</button>
+        </div>
+        <p class="mt-3 text-center font-mono text-xs text-ink-muted">les flèches pour jouer</p>
       </div>
     </main>
   </NuxtLayout>
@@ -64,9 +53,9 @@ const props = defineProps({
  * détails internes au serveur et ne doit jamais être rendu tel quel.
  */
 const MESSAGES = {
-  404: '\'page not found\'',
-  403: '\'forbidden\'',
-  500: '\'internal server error\'',
+  404: 'no such file or directory',
+  403: 'permission denied',
+  500: 'internal server error',
 }
 
 const DESCRIPTIONS = {
@@ -75,11 +64,13 @@ const DESCRIPTIONS = {
   500: 'Une erreur est survenue sur le serveur. Merci de réessayer dans un instant.',
 }
 
-const message = computed(() => MESSAGES[props.error.statusCode] ?? '\'unexpected error\'')
+const message = computed(() => MESSAGES[props.error.statusCode] ?? 'unexpected error')
 const description = computed(() => DESCRIPTIONS[props.error.statusCode] ?? 'Une erreur inattendue s\'est produite.')
 
 useSeoMeta({ title: () => `Erreur ${props.error.statusCode}`, robots: 'noindex, follow' })
 
 const playing = ref(false)
+// Borné : une URL forgée très longue ne doit pas déformer la page.
+const path = useRoute().path.slice(0, 80)
 const goTo = path => clearError({ redirect: path })
 </script>

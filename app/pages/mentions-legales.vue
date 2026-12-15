@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto max-w-3xl">
+  <main class="max-w-3xl">
     <div>
       <PageHeader title="Mentions légales" path="legal" />
 
@@ -13,7 +13,7 @@
                 <a
                   v-if="row.mailto"
                   :href="`mailto:${row.value}`"
-                  class="text-accent-400 hover:underline"
+                  class="link"
                 >{{ row.value }}</a>
                 <span v-else>{{ row.value }}</span>
               </dd>
@@ -26,7 +26,7 @@
               :href="`https://annuaire-entreprises.data.gouv.fr/entreprise/${SIREN}`"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-400 hover:underline"
+              class="link"
             >l'annuaire des entreprises</a>, service public de la DINUM.
           </p>
         </section>
@@ -45,7 +45,7 @@
               href="https://contabo.com/en/legal/impressum/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-400 hover:underline"
+              class="link"
             >contabo.com — mentions légales</a>
           </p>
           <p class="mt-3 text-sm">
@@ -62,7 +62,7 @@
               href="https://github.com/MrCoolBay/newportfolio"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-400 hover:underline"
+              class="link"
             >GitHub</a>. Cette licence ne couvre ni les contenus personnels ni les visuels
             des réalisations client, qui restent la propriété de leurs détenteurs
             respectifs et sont reproduits à titre de référence.
@@ -96,7 +96,7 @@
               href="https://www.cnil.fr/fr/adresser-une-plainte"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-400 hover:underline"
+              class="link"
             >CNIL</a>.
           </p>
         </section>

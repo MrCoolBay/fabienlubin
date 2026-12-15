@@ -1,30 +1,22 @@
 <template>
-  <main class="mx-auto max-w-6xl">
+  <main>
     <PageHeader
-      title="Réalisations"
-      path="projects"
-      subtitle="Un produit que je cofonde, un site client, des outils en code ouvert. Chaque projet a son étude de cas : le problème, les choix, ce qui est vérifiable."
+      title="Ce que j'ai construit"
+      path="projets"
+      subtitle="Un produit que je cofonde, un site pour un client, et des outils que j'ai publiés en code ouvert. Chaque projet a sa page : le problème de départ, mes choix, ce qu'on peut vérifier."
     />
 
-    <div class="grid gap-6 md:grid-cols-2">
-      <div v-for="project in projects" :key="project.slug" class="reveal-scroll" :class="{ 'md:col-span-2': project.featured }">
-        <ProjectCard :project="project" />
-      </div>
+    <div class="border-b border-line">
+      <ProjectCard v-for="project in projects" :key="project.slug" :project="project" />
     </div>
 
-    <!-- Activité GitHub, servie par notre propre API pour rester dans la CSP -->
+    <!-- Activité GitHub, servie par notre propre API pour rester dans la CSP. -->
     <section class="mt-24" aria-labelledby="titre-github">
-      <SectionTitle index="—" eyebrow="Code ouvert">
-        <span id="titre-github">Activité GitHub</span>
-      </SectionTitle>
-      <div class="mt-10">
+      <PromptHeading id="titre-github" path="projets/github">Sur GitHub</PromptHeading>
+      <div class="mt-8">
         <GitHubPanel />
       </div>
     </section>
-
-    <div class="mt-24">
-      <CtaBand source="projets" />
-    </div>
   </main>
 </template>
 

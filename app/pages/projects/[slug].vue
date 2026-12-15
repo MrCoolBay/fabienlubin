@@ -1,53 +1,53 @@
 <template>
-  <main v-if="project" class="mx-auto max-w-6xl">
-    <nav aria-label="Fil d'Ariane" class="reveal font-mono text-sm text-ink-muted">
-      <NuxtLink to="/projects" class="hover:text-accent-400">~/projects</NuxtLink>
-      <span class="text-signal-400">/</span>{{ project.slug }}
-    </nav>
-
-    <header class="reveal mt-6 grid grid-cols-1 gap-10 border-b border-line pb-14 lg:grid-cols-[1.5fr_1fr]" style="--delay: 60ms">
-      <div>
-        <p class="font-mono text-xs text-accent-400">{{ project.kind }} · {{ project.year }}</p>
-        <h1 class="mt-4 text-4xl font-semibold sm:text-5xl lg:text-6xl">{{ project.name }}</h1>
-        <p class="mt-5 text-xl leading-relaxed text-ink">{{ project.tagline }}</p>
-        <div class="mt-8">
-          <AvailabilityPill />
-        </div>
+  <main v-if="project">
+    <header class="border-b border-line pb-12">
+      <nav aria-label="Fil d'Ariane" class="font-mono text-sm text-ink-muted">
+        <NuxtLink to="/projects" class="hover:text-ink hover:underline">projets</NuxtLink> / {{ project.slug }}
+      </nav>
+      <div class="mt-6">
+        <PromptHeading :path="`projets/${project.slug}`" :level="1">{{ project.name }}</PromptHeading>
       </div>
+      <p class="mt-6 max-w-3xl text-xl leading-relaxed text-ink">{{ project.tagline }}</p>
 
-      <dl class="grid content-start gap-5 rounded-xl border border-line bg-surface p-6 font-mono text-sm">
-        <div>
-          <dt class="text-xs text-ink-muted">statut</dt>
-          <dd class="mt-1 text-ink">{{ project.status }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-ink-muted">stack</dt>
-          <dd class="mt-2 flex flex-wrap gap-2">
-            <span v-for="tech in project.stack" :key="tech" class="rounded-sm border border-line bg-surface-2 px-2 py-0.5 text-xs text-ink-soft">{{ tech }}</span>
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-ink-muted">liens</dt>
-          <dd v-for="link in project.links" :key="link.href" class="mt-1">
+      <!-- Nash : le lien vers le produit passe avant l'étude de cas. -->
+      <a
+        v-if="isNash"
+        :href="nashUrl('etude-de-cas')"
+        target="_blank"
+        rel="noopener"
+        class="mt-8 block bg-accent-600 px-6 py-4 text-center font-mono text-base font-bold text-ink transition-colors hover:bg-accent-300 sm:inline-block"
+        data-umami-event="nash"
+        data-umami-event-placement="etude-de-cas"
+      >Découvrir Nash<span class="hidden sm:inline"> sur just-nash.com</span> ↗</a>
+
+      <dl class="mt-10 grid grid-cols-1 gap-x-10 gap-y-1 sm:gap-y-4 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+        <dt class="text-ink-muted">rôle</dt>
+        <dd class="mb-3 text-ink sm:mb-0">{{ project.kind }} · {{ project.year }}</dd>
+        <dt class="text-ink-muted">statut</dt>
+        <dd class="mb-3 text-ink sm:mb-0">{{ project.status.toLowerCase() }}</dd>
+        <dt class="text-ink-muted">stack</dt>
+        <dd class="mb-3 text-ink sm:mb-0">{{ project.stack.join(' · ') }}</dd>
+        <template v-if="!isNash">
+          <dt class="text-ink-muted">liens</dt>
+          <dd class="flex flex-wrap gap-x-5">
             <a
+              v-for="link in project.links"
+              :key="link.href"
               :href="link.href"
               target="_blank"
               rel="noopener"
-              class="inline-flex items-center gap-1.5 text-accent-400 hover:text-accent-300"
+              class="link"
               :data-umami-event="`sortie-${project.slug}`"
-            >
-              {{ link.label }}
-              <Icon name="heroicons:arrow-up-right" class="h-3.5 w-3.5" />
-            </a>
+            >{{ link.label }} ↗</a>
           </dd>
-        </div>
+        </template>
       </dl>
     </header>
 
-    <div class="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-[1fr_18rem]">
+    <div class="mt-12 grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_15rem]">
       <article class="max-w-3xl">
         <!-- Résumé en réponse directe : c'est le passage que les moteurs citent. -->
-        <p class="reveal text-lg leading-relaxed text-ink" style="--delay: 120ms">{{ project.summary }}</p>
+        <p class="text-lg leading-relaxed text-ink">{{ project.summary }}</p>
 
         <figure v-if="project.image" class="mt-10">
           <img
@@ -57,55 +57,54 @@
             :height="project.image.height"
             loading="lazy"
             decoding="async"
-            class="rounded-xl border border-line"
+            class="border border-line"
           >
         </figure>
 
-        <section
-          v-for="(section, index) in project.sections"
-          :key="section.title"
-          class="reveal-scroll mt-14"
-        >
-          <h2 class="flex items-baseline gap-3 text-2xl font-semibold">
-            <span class="font-mono text-sm text-accent-400">0{{ index + 1 }}</span>
-            {{ section.title }}
-          </h2>
+        <section v-for="section in project.sections" :key="section.title" class="mt-14">
+          <h2 class="text-2xl font-semibold">{{ section.title }}</h2>
           <p v-for="paragraph in section.body" :key="paragraph" class="mt-4 leading-relaxed">{{ paragraph }}</p>
           <ul v-if="section.points" class="mt-5 space-y-2.5">
             <li v-for="point in section.points" :key="point" class="flex gap-3 leading-relaxed">
-              <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400" />
+              <span class="font-mono text-accent-700" aria-hidden="true">-</span>
               <span>{{ point }}</span>
             </li>
           </ul>
         </section>
+
+        <p v-if="isNash" class="mt-14 text-lg text-ink">
+          La suite se passe sur
+          <a
+            :href="nashUrl('etude-de-cas-fin')"
+            target="_blank"
+            rel="noopener"
+            class="font-semibold underline decoration-accent-600 decoration-2 underline-offset-4"
+            data-umami-event="nash"
+            data-umami-event-placement="etude-de-cas-fin"
+          >just-nash.com ↗</a>
+        </p>
 
         <p class="mt-14 font-mono text-xs text-ink-muted">
           Mis à jour le <time :datetime="project.updated">{{ updatedLabel }}</time>
         </p>
       </article>
 
-      <aside aria-label="Autres réalisations" class="space-y-3 self-start lg:sticky lg:top-28">
-        <p class="font-mono text-xs tracking-[0.2em] text-ink-muted uppercase">Autres projets</p>
-        <NuxtLink
-          v-for="other in others"
-          :key="other.slug"
-          :to="`/projects/${other.slug}`"
-          class="block rounded-lg border border-line bg-surface p-4 transition-colors hover:border-accent-400/60"
-        >
-          <span class="block font-medium text-ink">{{ other.name }}</span>
-          <span class="mt-1 block font-mono text-xs text-ink-muted">{{ other.kind }}</span>
-        </NuxtLink>
+      <aside aria-label="Autres projets" class="self-start lg:sticky lg:top-28">
+        <p class="font-mono text-sm text-ink-muted">autres projets</p>
+        <ul class="mt-3 space-y-3 font-mono">
+          <li v-for="other in others" :key="other.slug">
+            <NuxtLink :to="`/projects/${other.slug}`" class="font-semibold text-ink hover:underline">{{ other.name }}</NuxtLink>
+            <span class="block text-xs text-ink-muted">{{ other.kind }}</span>
+          </li>
+        </ul>
       </aside>
-    </div>
-
-    <div class="mt-24">
-      <CtaBand :source="`projet-${project.slug}`" />
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { findProject, projects } from '~/data/projects'
+import { nashUrl } from '~/data/site'
 
 const route = useRoute()
 const project = findProject(String(route.params.slug))
@@ -114,6 +113,7 @@ if (!project) {
   throw createError({ statusCode: 404, statusMessage: 'Page Not Found', fatal: true })
 }
 
+const isNash = project.slug === 'nash'
 const others = projects.filter(other => other.slug !== project.slug).slice(0, 4)
 const updatedLabel = new Date(project.updated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 

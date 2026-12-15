@@ -1,45 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
   <!-- Toile 1200x1200 : le visuel Open Graph occupe la bande y=285..915
-       (voir generate-og-image.sh). Couleurs = jetons de app/assets/css/main.css. -->
-  <defs>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#232a35" stroke-width="1"/>
-    </pattern>
-    <radialGradient id="fade" cx="0.75" cy="0.35" r="0.8">
-      <stop offset="0" stop-color="#0a0c10" stop-opacity="0"/>
-      <stop offset="1" stop-color="#0a0c10" stop-opacity="1"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="1200" fill="#0a0c10"/>
-  <rect y="285" width="1200" height="630" fill="url(#grid)"/>
-  <rect y="285" width="1200" height="630" fill="url(#fade)"/>
+       (voir generate-og-image.sh). Couleurs = jetons de app/assets/css/main.css :
+       paper #fbfaf7, line #e4e0d6, ink #16150f, ink-soft #46433b, ink-muted #6b675d,
+       accent-300 #fcd34d (surligneur), accent-600 #d97706, accent-700 #b45309. -->
+  <rect width="1200" height="1200" fill="#fbfaf7"/>
 
-  <g font-family="Menlo, monospace">
-    <text x="80" y="375" font-size="30" font-weight="700" fill="#eceff3"><tspan fill="#fbbf24">/</tspan>FabienLubin<tspan fill="#fbbf24">&gt;</tspan></text>
-    <circle cx="92" cy="828" r="7" fill="#4ade80"/>
-    <text x="112" y="836" font-size="22" fill="#aab3c0">Disponible pour des missions freelance · Reims</text>
+  <g font-family="JetBrains Mono, Menlo, monospace">
+    <!-- Invite : le monogramme du site -->
+    <text x="80" y="372" font-size="28" font-weight="700" fill="#6b675d"><tspan fill="#b45309">/</tspan>FabienLubin<tspan fill="#b45309">&gt;</tspan> <tspan font-weight="400">whoami</tspan></text>
+
+    <!-- Titre, avec le surligneur ambre sous « sur mesure » -->
+    <rect x="74" y="547" width="358" height="30" fill="#fcd34d"/>
+    <text x="80" y="500" font-size="58" font-weight="700" fill="#16150f">Je développe des applications</text>
+    <text x="80" y="575" font-size="58" font-weight="700" fill="#16150f">sur mesure.</text>
   </g>
 
-  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600" fill="#eceff3">
-    <text x="80" y="510" font-size="66">J'imagine et je construis</text>
-    <text x="80" y="590" font-size="66">des applications <tspan fill="#fbbf24">sur mesure</tspan>.</text>
-  </g>
-  <text x="80" y="668" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" fill="#aab3c0">Applications métier · Données · Agents IA · Mobile</text>
+  <text x="80" y="650" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" fill="#46433b">Développeur full-stack freelance à Reims · métier, données, agents IA, mobile</text>
 
-  <!-- Mini graphe de flux, réduit et décalé pour dégager le titre -->
-  <g transform="translate(230,40) scale(0.8)">
-  <g fill="none" stroke="#5b6678" stroke-width="2" stroke-opacity="0.7">
-    <path d="M 860 380 C 930 380, 930 450, 990 450"/>
-    <path d="M 860 450 L 990 450"/>
-    <path d="M 860 520 C 930 520, 930 450, 990 450"/>
-    <path d="M 1050 450 C 1090 450, 1090 390, 1130 390"/>
-    <path d="M 1050 450 C 1090 450, 1090 510, 1130 510"/>
+  <!-- Nash, comme sur le site : une barre ambre et une phrase -->
+  <rect x="80" y="760" width="6" height="74" fill="#d97706"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" fill="#16150f">
+    <text x="108" y="790">En ce moment, je construis <tspan font-weight="700">Nash</tspan> : des agents IA</text>
+    <text x="108" y="826">qui négocient en réunion à votre place. <tspan font-weight="700">just-nash.com</tspan></text>
   </g>
-  <g fill="#22d3ee">
-    <circle cx="845" cy="380" r="9"/><circle cx="845" cy="450" r="9"/><circle cx="845" cy="520" r="9"/>
-    <circle cx="1140" cy="390" r="9"/><circle cx="1140" cy="510" r="9"/>
-    <circle cx="925" cy="420" r="5" fill="#67e8f9"/><circle cx="1095" cy="485" r="5" fill="#fbbf24"/>
-  </g>
-  <rect x="990" y="428" width="60" height="44" rx="8" fill="#171c24" stroke="#fbbf24" stroke-width="2"/>
-  </g>
+
+  <rect x="80" y="880" width="1040" height="2" fill="#e4e0d6"/>
 </svg>
