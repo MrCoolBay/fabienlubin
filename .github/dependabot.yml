@@ -4,6 +4,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Le travail passe par develop ; main ne reçoit que des mises en production.
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -13,8 +15,14 @@ updates:
         update-types: [minor, patch]
     # Montées majeures : une PR par paquet, à traiter avec la procédure
     # .claude/skills/deps-upgrade (pièges Tailwind 4, Nuxt, épinglages).
+    ignore:
+      # TypeScript 7 (réécriture native) fait planter vue-tsc : rester en 6.x
+      # tant que vue-tsc ne le prend pas en charge (voir deps-upgrade).
+      - dependency-name: typescript
+        versions: [">=7.0.0"]
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: monthly

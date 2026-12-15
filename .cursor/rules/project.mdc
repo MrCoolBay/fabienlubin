@@ -206,12 +206,10 @@ node -e 'console.log(!!process.env.NUXT_SMTP_PASS)'
 
 ## Icônes
 
-`<Icon name="famille:nom" />`. Le bundle est **local** avec
-`fallbackToApi: false` : une famille non installée ne s'affiche pas, et aucune
-requête externe ne compense. Familles disponibles : `logos`, `mdi`,
-`simple-icons`, `heroicons`. En ajouter une :
-`npm i -D @iconify-json/<famille>` puis l'inscrire dans
-`icon.serverBundle.collections` de `nuxt.config.ts`.
+Aucune bibliothèque d'icônes. `@nuxt/icon` a été retiré en décembre 2026 :
+plus aucun `<Icon>` depuis la refonte v4, et son bundle pesait 17 Mo côté
+serveur. Un pictogramme ponctuel s'écrit en SVG inline dans le composant ;
+jamais d'icône chargée depuis une API distante (CSP `'self'`).
 
 ## Conventions
 

@@ -94,16 +94,11 @@ Après création : `.claude/skills/security-audit/run.sh`, et étendre
 
 ## Nouvelle icône
 
-`<Icon name="famille:nom" />`. Le bundle est **local** et
-`fallbackToApi: false` : une famille non installée ne s'affiche pas et aucune
-requête externe ne compense.
-
-```bash
-npm i -D @iconify-json/<famille>
-# puis ajouter <famille> à icon.serverBundle.collections dans nuxt.config.ts
-```
-
-Familles déjà disponibles : `logos`, `mdi`, `simple-icons`, `heroicons`.
+Le projet n'embarque plus de bibliothèque d'icônes (`@nuxt/icon` retiré en
+décembre 2026, inutilisé depuis la refonte v4). Écrire le pictogramme en SVG
+inline dans le composant, couleur via `currentColor` pour suivre les jetons de
+la charte. Ne jamais charger d'icône depuis une API distante : la CSP est en
+`'self'`. Réinstaller une bibliothèque seulement pour un usage récurrent réel.
 
 ## Avant de considérer le travail fini
 
