@@ -87,6 +87,8 @@
             sur votre appareil. Il produit des statistiques agrégées (pages vues,
             provenance, type d'appareil, pays) ; l'adresse IP sert à déduire le pays
             et n'est pas conservée en clair (intérêt légitime : améliorer le site).
+            Ces statistiques sont conservées 25 mois, puis supprimées
+            automatiquement.
           </p>
           <p class="mt-3">
             Vous pouvez demander l'accès, la rectification, l'effacement de vos
