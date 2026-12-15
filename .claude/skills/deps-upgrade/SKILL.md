@@ -11,7 +11,7 @@ cette procédure est que ça reste vrai.
 ## Préalables non négociables
 
 ```bash
-nvm use          # .nvmrc -> Node 22 LTS
+nvm use          # .nvmrc -> Node 24 LTS
 npm --version    # doit être >= 11
 ```
 
@@ -61,6 +61,26 @@ Supprimer bat mettre à jour.
 `rounded` nu → `rounded-sm`. Le preflight v4 ne met plus `cursor: pointer`
 sur les `<button>`. `@apply` dans un `<style>` de SFC exigerait une directive
 `@reference` : préférer les variables CSS du thème.
+
+**`overrides` de `package.json`** — trois épinglages, chacun à retirer dès
+que sa cause disparaît (vérifier par `npm ls <pkg> --all` puis un build) :
+
+- `unimport: 7.0.3` — **unimport 7.1.0 / 7.2.0 (publiés le 2026-12-15) cassent
+  le build** : `[unimport] failed to find "LazyIcon" imported from "#components"`.
+  Le composant global de `@nuxt/icon` est bien enregistré, c'est la résolution
+  par unimport qui échoue. Bisecté : Nuxt 4.5.2 → 4.7.1 et `@nuxt/icon` ne
+  sont pas en cause. Retirer l'override quand une 7.x corrigée sort.
+- `tar` sous `@mapbox/node-pre-gyp` et `readdir-glob` sous `archiver` —
+  CVE de dépendances de build (non atteignables à l'exécution), forcées pour
+  garder `found 0 vulnerabilities`.
+
+Après modification d'un override, npm garde les copies imbriquées du lockfile :
+supprimer leurs entrées `node_modules/**/<pkg>` de `package-lock.json` avant
+`npm install`.
+
+**npm 11.x** n'exécute plus les scripts d'installation non approuvés
+(`esbuild`, `fsevents`) : l'avertissement `install-scripts` est attendu, le
+build fonctionne sans.
 
 **Nuxt 4** — code applicatif sous `app/`, code serveur à la racine.
 `compatibilityDate` change des défauts Nitro : rebuilder après l'avoir touché.
