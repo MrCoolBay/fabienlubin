@@ -38,7 +38,7 @@
     "nuxt": "^4.7.1",
     "nuxt-schema-org": "^6.4.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vue": "^3.5.47",
     "vue-tsc": "^3.4.1"
   },
