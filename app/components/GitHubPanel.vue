@@ -1,84 +1,48 @@
 <template>
-  <!-- Rien à afficher si l'API GitHub est indisponible : le panneau se masque
-       plutôt que de laisser un bloc vide ou un message d'erreur. -->
-  <section
-    v-if="data"
-    v-motion
-    class="overflow-hidden rounded-xl bg-shell"
-    :initial="{ opacity: 0, y: 20 }"
-    :enter="{ opacity: 1, y: 0 }"
-  >
-    <div class="flex items-center gap-2 bg-shell-bar px-4 py-3">
-      <span class="h-3 w-3 rounded-full bg-red-500" />
-      <span class="h-3 w-3 rounded-full bg-yellow-500" />
-      <span class="h-3 w-3 rounded-full bg-green-500" />
-      <span class="ml-2 font-mono text-sm text-zinc-400">github</span>
-    </div>
-
-    <div class="p-6 font-mono text-sm">
-      <p class="text-zinc-300">
-        <span class="text-emerald-400">➜</span>
-        <span class="text-sky-400"> gh api</span> /users/{{ data.login }}
-      </p>
-
-      <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 pl-4 sm:grid-cols-4">
+  <!-- Rien à afficher si l'API GitHub est indisponible : le bloc se masque
+       plutôt que de laisser un vide ou un message d'erreur. -->
+  <div v-if="data" class="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 font-mono">
         <div v-for="stat in stats" :key="stat.label">
-          <dt class="text-xs text-zinc-500">{{ stat.label }}</dt>
-          <dd class="mt-0.5 text-accent-400">{{ stat.value }}</dd>
+          <dt class="text-xs text-ink-muted">{{ stat.label }}</dt>
+          <dd class="text-2xl font-semibold text-ink">{{ stat.value }}</dd>
         </div>
       </dl>
-
-      <p v-if="data.languages.length" class="mt-6 text-zinc-300">
-        <span class="text-emerald-400">➜</span>
-        <span class="text-sky-400"> languages</span> --used
-      </p>
-      <ul v-if="data.languages.length" class="mt-3 flex flex-wrap gap-2 pl-4">
-        <li
-          v-for="language in data.languages"
-          :key="language"
-          class="flex items-center gap-1.5 rounded-sm border border-zinc-700 px-2 py-1 text-xs text-zinc-300"
-        >
+      <ul v-if="data.languages.length" class="mt-6 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs" aria-label="Langages utilisés">
+        <li v-for="language in data.languages" :key="language" class="flex items-center gap-1.5">
           <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: colorFor(language) }" />
           {{ language }}
         </li>
       </ul>
+    </div>
 
-      <p v-if="data.topRepos.length" class="mt-6 text-zinc-300">
-        <span class="text-emerald-400">➜</span>
-        <span class="text-sky-400"> gh repo list</span> --limit {{ data.topRepos.length }}
-      </p>
-      <ul v-if="data.topRepos.length" class="mt-3 space-y-3 pl-4">
-        <li v-for="repo in data.topRepos" :key="repo.name">
+    <div class="min-w-0">
+      <ul v-if="data.topRepos.length" class="divide-y divide-line border-y border-line">
+        <li v-for="repo in data.topRepos" :key="repo.name" class="py-3">
           <a
             :href="repo.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="group flex flex-wrap items-baseline gap-x-3 gap-y-1"
+            class="group flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-sm"
+            data-umami-event="sortie-github-repo"
           >
-            <span class="text-accent-400 group-hover:underline">{{ repo.name }}</span>
-            <span v-if="repo.language" class="flex items-center gap-1.5 text-xs text-zinc-500">
-              <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: colorFor(repo.language) }" />
-              {{ repo.language }}
-            </span>
-            <span v-if="repo.stars" class="text-xs text-zinc-500">★ {{ repo.stars }}</span>
+            <span class="font-semibold text-ink group-hover:underline">{{ repo.name }}</span>
+            <span v-if="repo.language" class="text-xs text-ink-muted">{{ repo.language }}</span>
+            <span v-if="repo.stars" class="text-xs text-ink-muted">★ {{ repo.stars }}</span>
           </a>
-          <p v-if="repo.description" class="mt-0.5 text-xs leading-relaxed text-zinc-500">
-            {{ repo.description }}
-          </p>
+          <p v-if="repo.description" class="mt-1 text-sm leading-relaxed">{{ repo.description }}</p>
         </li>
       </ul>
-
       <a
         :href="data.url"
         target="_blank"
         rel="noopener noreferrer"
-        class="mt-6 inline-flex items-center gap-2 text-accent-400 transition-colors hover:text-accent-300"
-      >
-        <Icon name="mdi:github" class="h-4 w-4" />
-        <span>Voir le profil complet</span>
-      </a>
+        class="link mt-4 inline-block font-mono text-sm"
+        data-umami-event="social-github"
+      >github.com/{{ data.login }} ↗</a>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup>
@@ -95,11 +59,17 @@ const stats = computed(() => data.value
     ]
   : [])
 
-/** Couleurs officielles GitHub par langage, repli neutre au-delà. */
+/**
+ * Couleurs officielles GitHub par langage. Exception assumée à la règle
+ * « jetons uniquement » : ce sont des données (l'identité de chaque langage
+ * sur GitHub), pas des choix de charte.
+ */
 const LANGUAGE_COLORS = {
   Rust: '#dea584',
   Python: '#3572A5',
   Lua: '#000080',
+  Kotlin: '#A97BFF',
+  HCL: '#844FBA',
   Shell: '#89e051',
   Vue: '#41b883',
   TypeScript: '#3178c6',

@@ -1,0 +1,64 @@
+# Chaîne de vérification : celle de /audit, rejouée automatiquement.
+#
+# Hebdomadaire en plus des push : une CVE publiée un mardi doit être vue même
+# si personne ne touche au code. C'est ce qui manquait quand le dépôt est
+# passé, sans bruit, de 0 à 45 vulnérabilités en trois mois.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions épinglées par SHA de commit (le tag est indiqué en commentaire) :
+      # un tag est déplaçable, un SHA non. Dependabot les tient à jour.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installation
+        run: npm ci --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Vulnérabilités des dépendances
+        run: npm audit --audit-level=moderate
+
+      - name: Build de production
+        run: npm run build
+
+      - name: Campagne de sécurité (build local, relais SMTP factice)
+        env:
+          SINK_DIR: ${{ runner.temp }}/pentest
+        run: |
+          mkdir -p "$SINK_DIR"
+          .claude/skills/security-audit/run.sh
+
+      - name: Absence de secret dans le build
+        run: |
+          # Le mot de passe SMTP ne doit jamais être figé dans .output/.
+          ! grep -rIl "changeme" .output
