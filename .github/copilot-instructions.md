@@ -127,6 +127,11 @@ Traefik supprime les `X-Forwarded-*` envoyés par un client non approuvé et
 pose l'IP réelle : `getRequestIP(event, { xForwardedFor: true })` est fiable
 **tant que le port Node n'est pas exposé directement** sur l'hôte.
 
+Mise en production = merge dans `main` : webhook GitHub → Coolify (Railpack).
+GitHub Actions vérifie, ne déploie pas. Dans Coolify, *www redirect* reste sur
+**No redirect** : le middleware `redirects` fait déjà apex → www, une
+redirection inverse côté Coolify créerait une boucle.
+
 ### Mesure d'audience : Umami auto-hébergé
 
 - `server/routes/stats/script.js.get.ts` sert le traceur, `stats/api/send.post.ts`
@@ -176,7 +181,7 @@ aux fichiers.
   `/llms.txt` + `/llms-full.txt` (générés par `server/utils/llms.ts`) résument
   le site pour eux. C'est un choix de visibilité, pas un oubli.
 - **Pas d'écran de chargement, pas de contenu masqué au rendu serveur.** Les
-  animations d'entrée sont en CSS (`.reveal`, `.reveal-scroll`) et ne touchent
+  animations sont en CSS (curseur du monogramme, transition de page) et ne touchent
   jamais la lisibilité : le HTML servi est visible tel quel. `@vueuse/motion`
   a été retiré parce qu'il rendait le contenu en `opacity: 0` jusqu'à
   l'hydratation, ce qui retardait le LCP.
@@ -207,39 +212,62 @@ requête externe ne compense. Familles disponibles : `logos`, `mdi`,
 
 Interface et commentaires de code en **français**, accents inclus.
 
-### Charte graphique — « salle de contrôle »
+### Charte graphique — « invite de commande »
 
-Thème sombre unique. Les couleurs passent **uniquement** par les jetons de
-`app/assets/css/main.css` : jamais de couleur Tailwind brute (`amber-*`,
-`zinc-*`) ni d'hexadécimal dans un composant (98 occurrences ont été
-retirées en v3). Seule exception assumée : les couleurs de langages de
-`GitHubPanel`, qui sont des données GitHub.
+Thème clair unique, fond papier. Le monogramme `/FabienLubin>` est un chemin
+d'invite de commande et structure tout le site : chaque section s'ouvre par
+`/FabienLubin/<chemin>>`. L'ambre sert de **surligneur** (`.mark`) sur quelques
+mots, jamais en aplat décoratif.
+
+**Ce qui a été retiré parce que ça « faisait IA »** (refonte de décembre 2026,
+à ne pas réintroduire) : graphe de nœuds animé, fenêtres à trois pastilles,
+grilles de cartes à icônes, sections numérotées « 01 / … », sur-titres en
+capitales, pastille verte clignotante, fond quadrillé, formules du type
+« … pas l'inverse » ou « Pas de gadget ».
+
+Les couleurs passent **uniquement** par les jetons de `app/assets/css/main.css` :
+jamais de couleur Tailwind brute (`amber-*`, `zinc-*`, `white`) ni
+d'hexadécimal dans un composant. Seule exception assumée : les couleurs de
+langages de `GitHubPanel`, qui sont des données GitHub.
 
 | Jeton | Rôle |
 | --- | --- |
-| `canvas`, `surface`, `surface-2` | fonds, du plus profond au plus proche |
+| `paper`, `paper-2` | fonds |
 | `line` | filets décoratifs |
-| `line-strong` | bordures de champs et de composants (≥ 3:1) |
+| `line-strong` | bordures de champs (≥ 3:1) |
 | `ink`, `ink-soft`, `ink-muted` | titres, corps, libellés secondaires |
-| `accent-300…600` | ambre de marque ; boutons `bg-accent-400 text-canvas` |
-| `signal-300…500` | la donnée : graphes, flux, puces |
-| `dot-*`, `success`, `danger` | pastilles de fenêtre et états |
+| `accent-300` | surligneur `.mark` (fond, jamais du texte) |
+| `accent-600` | barres, soulignés, bouton Nash `bg-accent-600 text-ink` |
+| `accent-700`, `accent-800` | `/` et `>` du monogramme ; liens `.link` |
+| `success`, `danger` | états |
 
-Contrastes mesurés (tableau complet en tête de `main.css`) : tout texte est
-≥ 5,6:1 sur tous les fonds. Toute nouvelle couleur de texte se mesure avant
-d'être ajoutée.
+Contrastes mesurés (tableau complet en tête de `main.css`) : `ink-muted` fait
+5,4:1 sur `paper`, `accent-700` n'est autorisé en texte que sur `paper`,
+`accent-600` seulement en décoration ou en gras ≥ 24 px. Toute nouvelle couleur
+de texte se mesure avant d'être ajoutée.
 
-Typographie : `font-display` (Space Grotesk) pour les titres, `font-mono`
-(JetBrains Mono) pour l'esthétique terminal, pile système pour le corps.
+Typographie : `font-mono` (JetBrains Mono, servie par `@fontsource-variable`)
+pour les titres, le monogramme et les libellés ; pile système pour le corps.
 
 ### Structure visuelle
 
-Conteneur fenêtre `<AppWindow title="…">` (barre à trois pastilles),
-`<SectionTitle index="01" eyebrow="…">` pour les sections numérotées,
-`<CtaBand source="…">` en bas de chaque page. `PageHeader` porte le `h1`
-de chaque page — une page, un seul `h1`. Le hero est `DataFlow.vue`, un
-graphe SVG animé en SMIL, déterministe (aucun `Math.random`, sinon erreur
-d'hydratation).
+`<PageHeader title path subtitle>` porte le `h1` de chaque page (une page, un
+seul `h1`). `<PromptHeading path>` titre les sections : sur mobile, l'invite
+passe **sur sa propre ligne** au-dessus du titre (un chemin monospace long ne
+se coupe pas et élargirait la page). Garder les chemins courts dans les
+colonnes étroites ; la page Parcours utilise des `h2` simples soulignés.
+Les projets sont des lignes de liste (`ProjectCard`), pas des cartes. Pas de
+bandeau d'appel en bas de page : `TheFooter` porte le contact et la
+disponibilité sur toutes les pages.
+
+Mobile d'abord : vérifier toute page à **320 et 390 px** (largeur de
+`scrollWidth` égale à la fenêtre), zones tactiles d'au moins 44 px en
+navigation, boutons pleine largeur sous `sm`.
+
+**Nash** : le site doit envoyer du trafic vers just-nash.com. Tout lien vers
+Nash passe par `nashUrl('<emplacement>')` (`app/data/site.ts`, paramètres UTM)
+avec `rel="noopener"` sans `noreferrer`, et l'attribut
+`data-umami-event="nash"` + `data-umami-event-placement`.
 
 ### Contenu
 

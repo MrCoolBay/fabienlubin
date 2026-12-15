@@ -136,6 +136,23 @@ Auto-hébergé : conteneur Node 24 déployé par **Coolify** (Traefik en frontal
 sur un serveur Contabo. Ne pas exposer le port Node directement : Traefik est ce
 qui rend `X-Forwarded-For` fiable (voir `SECURITY.md`).
 
+**Mise en production : un merge dans `main`.** Le push déclenche le webhook de
+dépôt GitHub (`hooks.fabienlubin.fr`), Coolify construit l'image (Railpack,
+`npm run build`, Node lu dans `.nvmrc`), attend le contrôle de santé sur `/`,
+puis remplace le conteneur. GitHub Actions ne déploie pas : il **vérifie**
+(`.github/workflows/ci.yml`), et la protection de `main` exige que cette
+vérification passe avant tout merge.
+
+```
+branche ──PR──► develop ──PR──► main ──webhook──► Coolify ──► www.fabienlubin.fr
+            (CI)            (CI requise)
+```
+
+Réglages Coolify à conserver : *www redirect* sur **No redirect** (le site
+redirige lui-même l'apex vers www ; une redirection inverse côté Coolify ferait
+une boucle), *Ports Mappings* vide, `NUXT_PUBLIC_SITE_URL` disponible au build
+(elle est figée dans le sitemap et l'Open Graph), secrets en exécution seule.
+
 | Variable | Rôle |
 | --- | --- |
 | `NUXT_PUBLIC_SITE_URL` | URL canonique (sitemap, robots, Open Graph, redirection apex → www) |
