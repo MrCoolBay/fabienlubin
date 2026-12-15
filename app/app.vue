@@ -73,6 +73,21 @@ useHead({
  * signal géographique passe par `areaServed`, qui est précisément ce que les
  * moteurs attendent d'un prestataire de services.
  */
+/**
+ * Image commune à la personne et à l'activité. Déclarée une fois avec un `@id`
+ * absolu : nuxt-schema-org 7 numérote sinon les images par page
+ * (`/about#/schema/image/1`), et la même entité changerait d'image d'une page
+ * à l'autre.
+ */
+const siteImage = {
+  '@type': 'ImageObject',
+  '@id': `${siteUrl}/#og-image`,
+  'url': `${siteUrl}/og-image.png`,
+  'contentUrl': `${siteUrl}/og-image.png`,
+  'width': 1200,
+  'height': 630,
+}
+
 useSchemaOrg([
   definePerson({
     name: 'Fabien Lubin',
@@ -81,7 +96,7 @@ useSchemaOrg([
       'Développeur full-stack à Reims, spécialisé dans les applications sur mesure '
       + 'à forte composante données : Vue.js / Nuxt, FastAPI, React Native, agents '
       + 'IA. Cofondateur de Nash, alternant chez France CyberDefense et freelance.',
-    image: `${siteUrl}/og-image.png`,
+    image: siteImage,
     url: siteUrl,
     email: 'bonjour@fabienlubin.fr',
     knowsLanguage: ['fr-FR', 'en'],
@@ -150,7 +165,7 @@ useSchemaOrg([
       + 'Conteneurisation, intégration continue et durcissement applicatif.',
     'url': siteUrl,
     'email': 'bonjour@fabienlubin.fr',
-    'image': `${siteUrl}/og-image.png`,
+    'image': siteImage,
     'priceRange': 'Sur devis',
     'identifier': { '@type': 'PropertyValue', 'name': 'SIREN', 'value': '988265195' },
     'foundingDate': '2025-06-19',

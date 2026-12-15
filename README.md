@@ -37,7 +37,6 @@ comme une fonctionnalité, pas comme une case à cocher.
 | Serveur | Nitro · H3 | Routes typées, cache et règles d'en-têtes natifs |
 | Validation | Zod 4 | Schémas stricts sur les entrées utilisateur |
 | Mail | Nodemailer 10 | SMTP avec STARTTLS obligatoire |
-| Icônes | `@nuxt/icon` | Bundle **local**, aucune requête tierce |
 | Qualité | ESLint 10 · `vue-tsc` | Lint et types vérifiés à chaque édition |
 
 ## Démarrage
@@ -101,7 +100,7 @@ La posture complète et les risques résiduels assumés sont documentés dans
   stricte. Rejet de `CR`/`LF`/`NUL` sur tout champ atteignant un en-tête SMTP.
 - **Secrets** — aucune valeur par défaut lue depuis `process.env` dans
   `runtimeConfig` : elle serait figée dans le build.
-- **Aucune ressource tierce** — icônes bundlées localement, résumé GitHub servi
+- **Aucune ressource tierce** — polices servies par Vite, résumé GitHub servi
   par notre propre API. Le navigateur ne parle qu'à notre origine.
 
 ```bash

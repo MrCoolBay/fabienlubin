@@ -12,7 +12,7 @@ const SITE_URL = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.fabienlubin.fr
  *
  * CSP : le script inline de Nuxt (payload SSR) et les styles inline générés par
  * Vue (liaisons `:style`, SVG) imposent 'unsafe-inline'. Aucune ressource tierce n'est
- * chargée (les icônes sont bundlées localement, cf. `icon.fallbackToApi: false`),
+ * chargée (polices servies par Vite, mesure d'audience relayée par /stats),
  * donc la directive reste restreinte à 'self'.
  */
 const CSP = [
@@ -48,7 +48,6 @@ export default defineNuxtConfig({
 
   modules: [
     '@nuxt/eslint',
-    '@nuxt/icon',
     '@nuxtjs/robots',
     '@nuxtjs/sitemap',
     'nuxt-schema-org',
@@ -123,18 +122,6 @@ export default defineNuxtConfig({
         ...SECURITY_HEADERS,
         'X-Robots-Tag': 'noindex, nofollow',
       },
-    },
-  },
-
-  icon: {
-    mode: 'svg',
-    // Bundle local exhaustif : aucune requête vers api.iconify.design.
-    fallbackToApi: false,
-    serverBundle: {
-      collections: ['logos', 'mdi', 'simple-icons', 'heroicons'],
-    },
-    clientBundle: {
-      scan: true,
     },
   },
 
