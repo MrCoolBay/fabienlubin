@@ -1,22 +1,19 @@
-<!-- layouts/default.vue -->
 <template>
-  <div class="min-h-screen flex flex-col">
-    <!-- En-tête fixe avec la navbar -->
-    <header class="fixed w-full top-0 z-50">
+  <div class="flex min-h-screen flex-col">
+    <!-- Lien d'évitement : premier élément focalisable de la page. -->
+    <a
+      href="#contenu"
+      class="sr-only z-60 bg-ink px-4 py-2 font-mono text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >Aller au contenu</a>
+
+    <header>
       <TheNavBar />
     </header>
 
-    <!-- Contenu principal avec padding pour éviter le chevauchement avec la navbar -->
-    <main class="grow pt-24 px-4 sm:px-6 lg:px-8">
-      <!-- Slot pour le contenu des pages -->
+    <div id="contenu" class="mx-auto w-full max-w-5xl grow px-5 pt-36 sm:px-8 sm:pt-32">
       <slot />
-    </main>
+    </div>
 
-    <!-- Pied de page -->
     <TheFooter />
   </div>
 </template>
-
-<script setup>
-
-</script>

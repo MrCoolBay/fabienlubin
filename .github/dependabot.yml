@@ -1,0 +1,20 @@
+# Mises à jour automatiques, regroupées pour limiter le bruit.
+# Chaque PR passe par la CI (lint, types, audit, build, 79 contrôles).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+    # Montées majeures : une PR par paquet, à traiter avec la procédure
+    # .claude/skills/deps-upgrade (pièges Tailwind 4, Nuxt, épinglages).
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

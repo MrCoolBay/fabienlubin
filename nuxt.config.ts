@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { projects } from './app/data/projects'
 
 // L'apex `fabienlubin.fr` redirige en 308 vers `www`. C'est donc `www` qui est
 // l'origine réellement servie : canonical, sitemap, robots et balises Open
@@ -10,7 +11,7 @@ const SITE_URL = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.fabienlubin.fr
  * En-têtes de sécurité appliqués à toutes les réponses.
  *
  * CSP : le script inline de Nuxt (payload SSR) et les styles inline générés par
- * Vue / @vueuse/motion imposent 'unsafe-inline'. Aucune ressource tierce n'est
+ * Vue (liaisons `:style`, SVG) imposent 'unsafe-inline'. Aucune ressource tierce n'est
  * chargée (les icônes sont bundlées localement, cf. `icon.fallbackToApi: false`),
  * donc la directive reste restreinte à 'self'.
  */
@@ -48,7 +49,6 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/icon',
-    '@vueuse/motion/nuxt',
     '@nuxtjs/robots',
     '@nuxtjs/sitemap',
     'nuxt-schema-org',
@@ -85,8 +85,26 @@ export default defineNuxtConfig({
       pass: '',
       to: 'bonjour@fabienlubin.fr',
     },
+    /**
+     * Mesure d'audience Umami auto-hébergée (service Coolify).
+     * `host` est l'adresse INTERNE de l'instance, jamais exposée au navigateur :
+     * le traceur et la collecte passent par `/stats/*` sur notre propre origine
+     * (server/routes/stats). Vide = mesure désactivée, aucun script injecté.
+     */
+    umami: {
+      host: '',
+    },
+    /** Clé IndexNow (Bing, Yandex, Seznam…). Vide = route /indexnow.txt en 404. */
+    indexnowKey: '',
     public: {
       siteUrl: SITE_URL,
+      umami: {
+        websiteId: '',
+      },
+      verification: {
+        google: '',
+        bing: '',
+      },
     },
   },
 
@@ -97,6 +115,12 @@ export default defineNuxtConfig({
       headers: {
         ...SECURITY_HEADERS,
         'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    },
+    '/stats/**': {
+      headers: {
+        ...SECURITY_HEADERS,
         'X-Robots-Tag': 'noindex, nofollow',
       },
     },
@@ -128,7 +152,7 @@ export default defineNuxtConfig({
       {
         userAgent: ['*'],
         allow: ['/'],
-        disallow: ['/api/'],
+        disallow: ['/api/', '/stats/'],
       },
       {
         userAgent: [
@@ -148,7 +172,7 @@ export default defineNuxtConfig({
           'MistralAI-User',
         ],
         allow: ['/'],
-        disallow: ['/api/'],
+        disallow: ['/api/', '/stats/'],
       },
     ],
     sitemap: ['/sitemap.xml'],
@@ -157,11 +181,22 @@ export default defineNuxtConfig({
   sitemap: {
     // La page légale porte un `noindex` : l'exclure du sitemap évite
     // d'envoyer aux moteurs une URL qu'on leur demande d'ignorer.
-    exclude: ['/api/**', '/mentions-legales'],
+    exclude: ['/api/**', '/stats/**', '/mentions-legales'],
     autoLastmod: true,
+    // Les études de cas sont une route dynamique : le module ne peut pas les
+    // découvrir seul, on les déclare depuis la source de données.
+    urls: projects.map(project => ({
+      loc: `/projects/${project.slug}`,
+      lastmod: project.updated,
+    })),
   },
 
   app: {
+    // `type: 'transition'` est indispensable : les éléments `.reveal` portent
+    // une animation CSS plus longue que le fondu ; sans ce type, Vue attend un
+    // `animationend` qui ne vient jamais (animation déjà jouée) et la
+    // navigation reste bloquée sur la page de départ.
+    pageTransition: { name: 'page', mode: 'out-in', type: 'transition' },
     head: {
       htmlAttrs: { lang: 'fr' },
       title: 'Fabien Lubin — Développeur full-stack freelance',
@@ -171,13 +206,13 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
           name: 'description',
-          content: 'Fabien Lubin, développeur full-stack freelance à Reims. Sites vitrines, applications web, API et applications mobiles iOS / Android en Vue.js / Nuxt, FastAPI et React Native.',
+          content: 'Fabien Lubin, développeur full-stack freelance à Reims : applications sur mesure, plateformes de données, agents IA et applications mobiles, en Nuxt, FastAPI et React Native.',
         },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: SITE_URL },
         { property: 'og:locale', content: 'fr_FR' },
         { property: 'og:title', content: 'Fabien Lubin — Développeur full-stack freelance' },
-        { property: 'og:description', content: 'Fabien Lubin, développeur full-stack freelance à Reims. Sites vitrines, applications web, API et applications mobiles iOS / Android en Vue.js / Nuxt, FastAPI et React Native.' },
+        { property: 'og:description', content: 'Fabien Lubin, développeur full-stack freelance à Reims : applications sur mesure, plateformes de données, agents IA et applications mobiles, en Nuxt, FastAPI et React Native.' },
         { property: 'og:image', content: `${SITE_URL}/og-image.png` },
         { property: 'og:image:type', content: 'image/png' },
         { property: 'og:image:width', content: '1200' },
@@ -186,11 +221,13 @@ export default defineNuxtConfig({
         { property: 'og:site_name', content: 'Fabien Lubin' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Fabien Lubin — Développeur full-stack freelance' },
-        { name: 'twitter:description', content: 'Fabien Lubin, développeur full-stack freelance à Reims. Sites vitrines, applications web, API et applications mobiles iOS / Android en Vue.js / Nuxt, FastAPI et React Native.' },
+        { name: 'twitter:description', content: 'Fabien Lubin, développeur full-stack freelance à Reims : applications sur mesure, plateformes de données, agents IA et applications mobiles, en Nuxt, FastAPI et React Native.' },
         { name: 'twitter:image', content: `${SITE_URL}/og-image.png` },
         { name: 'twitter:image:alt', content: 'Fabien Lubin — développeur full-stack freelance à Reims' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'theme-color', content: '#18181b' },
+        { name: 'theme-color', content: '#fbfaf7' },
+        { name: 'color-scheme', content: 'light' },
+        { name: 'author', content: 'Fabien Lubin' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon/favicon.svg' },

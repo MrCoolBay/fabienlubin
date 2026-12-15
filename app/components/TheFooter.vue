@@ -1,83 +1,32 @@
 <template>
-  <footer class="mt-20 border-t border-zinc-200">
-    <div class="container mx-auto max-w-6xl px-4 py-12">
-      <div class="grid gap-10 md:grid-cols-3">
-        <div>
-          <NuxtLink to="/" class="font-mono text-lg font-bold text-ink">
-            <span class="text-accent-700">/</span>FabienLubin<span class="text-accent-700">&gt;</span>
-          </NuxtLink>
-          <p class="mt-3 text-sm leading-relaxed text-ink-soft">
-            Développeur full-stack à Reims.<br>
-            Disponible pour des missions freelance.
-          </p>
-        </div>
+  <footer class="mt-28 border-t border-line">
+    <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8">
+      <p class="max-w-2xl font-mono text-2xl leading-snug font-semibold [overflow-wrap:anywhere] text-ink sm:text-3xl">
+        Un projet compliqué en tête ?
+        <a :href="`mailto:${CONTACT_EMAIL}`" class="mark" data-umami-event="mailto" data-umami-event-placement="footer">{{ CONTACT_EMAIL }}</a>
+      </p>
+      <p class="mt-4">Dispo en freelance, depuis Reims ou à distance. Je réponds sous 48 heures ouvrées.</p>
 
-        <nav aria-label="Pied de page">
-          <h2 class="font-mono text-sm text-ink">Navigation</h2>
-          <ul class="mt-4 space-y-2 text-sm">
-            <li v-for="item in menuItems" :key="item.name">
-              <NuxtLink
-                :to="item.href"
-                class="text-ink-soft transition-colors hover:text-accent-700"
-              >
-                {{ item.name }}
-              </NuxtLink>
-            </li>
-          </ul>
-        </nav>
-
-        <div>
-          <h2 class="font-mono text-sm text-ink">Contact</h2>
-          <ul class="mt-4 space-y-2 text-sm">
-            <li>
-              <a
-                href="mailto:bonjour@fabienlubin.fr"
-                class="text-ink-soft transition-colors hover:text-accent-700"
-              >
-                bonjour@fabienlubin.fr
-              </a>
-            </li>
-            <li
-              v-for="social in socialLinks"
-              :key="social.name"
-            >
-              <a
-                :href="social.href"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-accent-700"
-              >
-                <Icon :name="social.icon" class="h-4 w-4" />
-                {{ social.name }}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="mt-12 flex flex-col gap-3 border-t border-zinc-200 pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-        <p class="font-mono">© {{ year }} Fabien Lubin</p>
-        <NuxtLink to="/mentions-legales" class="transition-colors hover:text-accent-700">
-          Mentions légales
-        </NuxtLink>
+      <div class="mt-14 flex flex-col gap-6 border-t border-line pt-6 font-mono text-sm sm:flex-row sm:items-center sm:justify-between">
+        <ul class="flex flex-wrap gap-x-6 gap-y-1">
+          <li>
+            <a :href="nashUrl('footer')" target="_blank" rel="noopener" class="inline-block py-2 font-semibold text-ink hover:underline" data-umami-event="nash" data-umami-event-placement="footer">nash ↗</a>
+          </li>
+          <li v-for="social in socialLinks" :key="social.name">
+            <a :href="social.href" target="_blank" rel="noopener noreferrer" class="inline-block py-2 hover:text-ink" :data-umami-event="`social-${social.name.toLowerCase()}`">{{ social.name.toLowerCase() }} ↗</a>
+          </li>
+          <li><a href="https://github.com/MrCoolBay/newportfolio" target="_blank" rel="noopener noreferrer" class="inline-block py-2 hover:text-ink">code source ↗</a></li>
+          <li><NuxtLink to="/mentions-legales" class="inline-block py-2 hover:text-ink">mentions légales</NuxtLink></li>
+        </ul>
+        <p class="text-ink-muted">© {{ year }} Fabien Lubin · EI · SIREN 988 265 195</p>
       </div>
     </div>
   </footer>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { CONTACT_EMAIL, nashUrl, socialLinks } from '~/data/site'
+
 // Calculé au rendu : évite une année figée dans le build.
 const year = new Date().getFullYear()
-
-const menuItems = [
-  { name: 'Accueil', href: '/' },
-  { name: 'Parcours', href: '/about' },
-  { name: 'Projets', href: '/projects' },
-  { name: 'Contact', href: '/contact' },
-]
-
-const socialLinks = [
-  { name: 'GitHub', href: 'https://github.com/mrcoolbay', icon: 'mdi:github' },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/fabien-lubin-695344291/', icon: 'mdi:linkedin' },
-]
 </script>

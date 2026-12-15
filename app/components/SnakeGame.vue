@@ -1,26 +1,27 @@
 <template>
-  <div class="relative w-full h-full bg-black">
+  <div class="relative mx-auto aspect-square w-full max-w-[400px] bg-paper">
     <canvas
-        ref="gameCanvas"
-        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 border border-gray-700"
-        :width="canvasWidth"
-        :height="canvasHeight"
+      ref="gameCanvas"
+      class="h-full w-full border border-line"
+      :width="canvasWidth"
+      :height="canvasHeight"
+      role="img"
+      aria-label="Jeu du serpent : se dirige avec les flèches du clavier"
     />
 
-    <!-- Score -->
-    <div class="absolute top-4 left-4 text-green-500 font-mono">
-      Score: {{ score }}
+    <div class="absolute top-3 left-3 font-mono text-sm text-ink">
+      score: {{ score }}
     </div>
 
-    <!-- Game Over -->
-    <div v-if="gameOver" class="absolute inset-0 flex items-center justify-center bg-black/80">
-      <div class="text-center">
-        <p class="text-red-500 text-2xl font-bold mb-4">GAME OVER !</p>
+    <div v-if="gameOver" class="absolute inset-0 flex items-center justify-center bg-paper/90">
+      <div class="text-center font-mono">
+        <p class="mb-4 text-2xl font-bold text-danger">GAME OVER</p>
         <button
-            class="cursor-pointer px-4 py-2 bg-green-500 text-black rounded-sm hover:bg-green-400"
-            @click="startGame"
+          type="button"
+          class="cursor-pointer bg-ink px-4 py-2 text-paper hover:bg-ink-soft"
+          @click="startGame"
         >
-          Rejouer
+          rejouer()
         </button>
       </div>
     </div>
@@ -37,6 +38,16 @@ const gridSize = 20
 const boardWidth = canvasWidth / gridSize
 const boardHeight = canvasHeight / gridSize
 const gameSpeed = ref(150)
+
+/** Couleurs lues dans les jetons de la charte (main.css), jamais en dur. */
+const palette = { bg: '', grid: '', snake: '', food: '' }
+function readPalette() {
+  const css = getComputedStyle(document.documentElement)
+  palette.bg = css.getPropertyValue('--color-paper').trim()
+  palette.grid = css.getPropertyValue('--color-line').trim()
+  palette.snake = css.getPropertyValue('--color-ink').trim()
+  palette.food = css.getPropertyValue('--color-accent-600').trim()
+}
 
 // Refs
 const gameCanvas = ref(null)
@@ -123,11 +134,11 @@ const draw = () => {
   if (!ctx.value) return
 
   // Effacer le canvas
-  ctx.value.fillStyle = 'black'
+  ctx.value.fillStyle = palette.bg
   ctx.value.fillRect(0, 0, canvasWidth, canvasHeight)
 
   // Dessiner la grille (optionnel, pour le débogage)
-  ctx.value.strokeStyle = '#1a1a1a'
+  ctx.value.strokeStyle = palette.grid
   for (let x = 0; x < canvasWidth; x += gridSize) {
     ctx.value.beginPath()
     ctx.value.moveTo(x, 0)
@@ -141,10 +152,10 @@ const draw = () => {
     ctx.value.stroke()
   }
 
-  // Dessiner le serpent avec effet de gradient
+  // Serpent : la tête est opaque, la queue s'estompe.
   snake.value.forEach((segment, index) => {
-    const greenValue = Math.floor(255 * (1 - index / snake.value.length))
-    ctx.value.fillStyle = `rgb(0, ${greenValue}, 0)`
+    ctx.value.globalAlpha = Math.max(0.25, 1 - index / snake.value.length)
+    ctx.value.fillStyle = palette.snake
     ctx.value.fillRect(
         segment.x * gridSize + 1,
         segment.y * gridSize + 1,
@@ -153,8 +164,10 @@ const draw = () => {
     )
   })
 
-  // Dessiner la nourriture avec un effet de brillance
-  ctx.value.fillStyle = 'red'
+  ctx.value.globalAlpha = 1
+
+  // Nourriture
+  ctx.value.fillStyle = palette.food
   ctx.value.beginPath()
   ctx.value.arc(
       food.value.x * gridSize + gridSize/2,
@@ -167,6 +180,8 @@ const draw = () => {
 }
 
 const handleKeydown = (e) => {
+  // Les flèches pilotent le jeu : la page ne doit pas défiler pendant la partie.
+  if (e.key.startsWith('Arrow')) e.preventDefault()
   switch (e.key) {
     case 'ArrowUp':
       if (direction.value !== 'down') direction.value = 'up'
@@ -189,6 +204,7 @@ const endGame = () => {
 }
 
 onMounted(() => {
+  readPalette()
   ctx.value = gameCanvas.value.getContext('2d')
   window.addEventListener('keydown', handleKeydown)
   startGame()

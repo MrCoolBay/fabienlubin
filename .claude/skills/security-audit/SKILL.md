@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Lance la campagne de tests de sécurité (72 contrôles) contre un build de production de ce portfolio, avec relais SMTP factice. À utiliser avant un déploiement, après toute modification de server/api/, de nuxt.config.ts, ou quand on demande un audit/pentest du site.
+description: Lance la campagne de tests de sécurité (79 contrôles) contre un build de production de ce portfolio, avec relais SMTP factice. À utiliser avant un déploiement, après toute modification de server/api/, de nuxt.config.ts, ou quand on demande un audit/pentest du site.
 ---
 
 # Audit de sécurité du portfolio
@@ -16,7 +16,7 @@ donnerait un faux sentiment de sécurité.
 ```
 
 Le script est autonome : il construit si nécessaire, génère un certificat,
-démarre un relais SMTP factice, lance les 72 contrôles, inspecte le trafic SMTP
+démarre un relais SMTP factice, lance les 79 contrôles, inspecte le trafic SMTP
 brut, puis nettoie. **Aucun mail ne part vers une vraie adresse.**
 
 Cibler un serveur déjà démarré :
@@ -42,7 +42,7 @@ TARGET=http://127.0.0.1:3000 python3 .claude/skills/security-audit/pentest.py
 
 ## Lire le résultat
 
-`72 PASS / 0 FAIL` est l'état de référence. Toute régression est un blocage
+`79 PASS / 0 FAIL` est l'état de référence. Toute régression est un blocage
 de déploiement.
 
 Deux faux échecs connus, à ne pas confondre avec des régressions :

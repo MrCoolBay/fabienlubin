@@ -1,15 +1,31 @@
 <template>
-  <LoadingScreen v-if="!hasVisited" />
-  <div class="relative min-h-screen overflow-hidden bg-white">
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-  </div>
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
 </template>
 
 <script setup>
 const route = useRoute()
-const { siteUrl } = useRuntimeConfig().public
+const { siteUrl, verification, umami } = useRuntimeConfig().public
+
+/**
+ * Mesure d'audience Umami, servie depuis notre origine (`/stats/script.js`,
+ * relayé par server/routes/stats). Sans cookie ni stockage local : rien n'est
+ * écrit sur le terminal du visiteur. Le traceur suit seul les navigations
+ * côté client ; les attributs `data-umami-event` des liens et boutons
+ * déclarent les événements (CTA, liens sortants, formulaire).
+ * `data-domains` limite la collecte au domaine de production.
+ */
+if (umami.websiteId) {
+  useHead({
+    script: [{
+      'src': '/stats/script.js',
+      'defer': true,
+      'data-website-id': umami.websiteId,
+      'data-domains': new URL(siteUrl).hostname,
+    }],
+  })
+}
 
 /**
  * Canonical calculée par route.
@@ -19,7 +35,11 @@ const { siteUrl } = useRuntimeConfig().public
  * ce qui invite les moteurs à désindexer /about, /projects et /contact.
  */
 const canonical = computed(() => {
-  const path = route.path === '/' ? '/' : route.path.replace(/\/+$/, '')
+  // En minuscules : le routeur accepte `/About`, et une canonical qui reprend
+  // la casse reçue déclarerait chaque variante comme une page distincte. Le
+  // middleware serveur `redirects` redirige déjà ces variantes ; ceci couvre
+  // la navigation côté client.
+  const path = route.path === '/' ? '/' : route.path.replace(/\/+$/, '').toLowerCase()
   return `${siteUrl}${path}`
 })
 
@@ -34,6 +54,10 @@ useHead({
   ],
   meta: [
     { property: 'og:url', content: canonical },
+    // Vérification de propriété Search Console / Bing Webmaster Tools.
+    // Valeurs publiques par nature, fournies par l'environnement de déploiement.
+    ...(verification.google ? [{ name: 'google-site-verification', content: verification.google }] : []),
+    ...(verification.bing ? [{ name: 'msvalidate.01', content: verification.bing }] : []),
   ],
 })
 
@@ -54,17 +78,23 @@ useSchemaOrg([
     name: 'Fabien Lubin',
     jobTitle: 'Développeur full-stack',
     description:
-      'Développeur full-stack spécialisé Vue.js / Nuxt et FastAPI, également en '
-      + 'mobile React Native. Alternant en cyberdéfense et freelance à Reims.',
+      'Développeur full-stack à Reims, spécialisé dans les applications sur mesure '
+      + 'à forte composante données : Vue.js / Nuxt, FastAPI, React Native, agents '
+      + 'IA. Cofondateur de Nash, alternant chez France CyberDefense et freelance.',
     image: `${siteUrl}/og-image.png`,
     url: siteUrl,
     email: 'bonjour@fabienlubin.fr',
     knowsLanguage: ['fr-FR', 'en'],
     knowsAbout: [
       'Vue.js', 'Nuxt', 'TypeScript', 'React Native', 'Node.js',
-      'Python', 'FastAPI', 'PHP', 'Docker', 'Intégration continue',
+      'Python', 'FastAPI', 'PostgreSQL', 'Rust', 'Docker', 'Intégration continue',
+      'Agents IA', 'Traitement de données', 'Applications métier sur mesure',
       'Cybersécurité applicative', 'Développement web', 'Développement mobile',
     ],
+    worksFor: {
+      '@type': 'Organization',
+      'name': 'France CyberDefense',
+    },
     alumniOf: {
       '@type': 'CollegeOrUniversity',
       'name': 'ESGI — École supérieure de génie informatique',
@@ -79,6 +109,15 @@ useSchemaOrg([
       'https://www.linkedin.com/in/fabien-lubin-695344291/',
     ],
   }),
+
+  // Nash : entreprise cofondée, liée à la personne par `founder`.
+  {
+    '@type': 'Organization',
+    '@id': 'https://just-nash.com/#organization',
+    'name': 'Nash',
+    'url': 'https://just-nash.com',
+    'founder': { '@id': `${siteUrl}/#identity` },
+  },
 
   defineWebSite({
     name: 'Fabien Lubin — Développeur full-stack freelance',
@@ -106,7 +145,8 @@ useSchemaOrg([
     'name': 'Fabien Lubin — Entrepreneur individuel',
     'founder': { '@id': `${siteUrl}/#identity` },
     'description':
-      'Développement de sites vitrines, d\'applications web et mobiles et d\'API. '
+      'Conception et développement d\'applications web et mobiles sur mesure, '
+      + 'de plateformes de données, d\'API et d\'intégrations d\'agents IA. '
       + 'Conteneurisation, intégration continue et durcissement applicatif.',
     'url': siteUrl,
     'email': 'bonjour@fabienlubin.fr',
@@ -124,9 +164,11 @@ useSchemaOrg([
       '@type': 'OfferCatalog',
       'name': 'Prestations',
       'itemListElement': [
-        'Création de site vitrine',
+        'Application métier sur mesure',
+        'Plateforme et traitement de données',
+        'Intégration d\'agents IA',
         'Développement d\'application mobile iOS et Android',
-        'Développement d\'application web et d\'API',
+        'Création de site vitrine',
         'Sécurisation et mise en production',
       ].map(name => ({
         '@type': 'Offer',
@@ -136,54 +178,17 @@ useSchemaOrg([
   }),
 ])
 
-// État du loader de première visite
-const hasVisited = ref(false)
-
-onMounted(() => {
-  if (localStorage.getItem('hasVisited')) {
-    hasVisited.value = true
-    return
-  }
-  // Aligné sur le budget réel de l'animation (~1,2 s) plus une marge.
-  setTimeout(() => {
-    localStorage.setItem('hasVisited', 'true')
-    hasVisited.value = true
-  }, 1400)
-})
 </script>
 
 <style>
-/*
- * Pile de polices système. L'ancienne déclaration réclamait « Space Grotesk »,
- * une police qui n'était chargée nulle part : le navigateur retombait
- * silencieusement sur sa sans-serif par défaut. Nommer la pile réelle évite un
- * aller-retour de résolution et supprime tout risque de décalage de mise en
- * page au chargement.
- */
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-}
-
-/* Animations de page */
+/* Transition de page : fondu court, neutralisé si l'utilisateur réduit le mouvement (main.css). */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: opacity 0.25s ease;
 }
 
 .page-enter-from,
 .page-leave-to {
   opacity: 0;
-  transform: translateY(10px);
-}
-
-/* Le mouvement de page est décoratif : le neutraliser si l'utilisateur le demande. */
-@media (prefers-reduced-motion: reduce) {
-  .page-enter-active,
-  .page-leave-active {
-    transition: none;
-  }
 }
 </style>

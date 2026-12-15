@@ -73,12 +73,28 @@ client.
 npm run audit    # échoue dès une vulnérabilité "moderate"
 ```
 
+### Relais de mesure d'audience (`/stats/*`)
+
+- Désactivé (404) tant que `NUXT_UMAMI_HOST` n'est pas défini : pas de proxy ouvert.
+- Ne relaie que deux chemins fixes vers l'instance interne : pas de cible
+  choisie par le client, donc pas de SSRF.
+- Corps limité à 8 Ko **avant** lecture, 120 requêtes/min par IP.
+- Seuls `Content-Type`, `User-Agent`, `x-umami-cache` et l'IP sont transmis :
+  **jamais les cookies**.
+
+### Divers
+
+- `/.well-known/security.txt` (RFC 9116), `Expires` recalculé à un an.
+- Redirections 308 de normalisation (`server/middleware/redirects.ts`).
+- CI GitHub Actions (lint, types, `npm audit`, build, 79 contrôles) à chaque
+  push et chaque lundi ; actions épinglées par SHA ; Dependabot hebdomadaire.
+
 ## Risques résiduels assumés
 
 | Risque | Détail | Atténuation |
 | ------ | ------ | ----------- |
-| **`X-Forwarded-For` falsifiable** | Le quota par IP se contourne en faisant varier l'en-tête. | Le quota **global** (30 mails/h) borne le dommage. Si un reverse proxy de confiance est en place, préférer l'IP qu'il fournit. |
+| **`X-Forwarded-For` falsifiable** | Neutralisé en production par Traefik (Coolify), qui supprime les `X-Forwarded-*` d'un client non approuvé et pose l'IP réelle. Le risque revient si le port Node est exposé directement ou si `forwardedHeaders.insecure` est activé. | Le quota **global** (30 mails/h) borne le dommage dans tous les cas. **À vérifier sur le serveur** : port Node non publié, pas de `insecure: true`. |
 | **Rate limit en mémoire** | L'état est local au processus : en multi-instance, chaque instance applique sa propre fenêtre. | Remplacer le `Map` de `server/utils/rate-limit.ts` par Redis / Nitro storage en cas de scale horizontal. |
-| **CSP avec `'unsafe-inline'`** | Imposé par le script inline du payload SSR de Nuxt et les styles inline de Vue / `@vueuse/motion`. | Aucune ressource tierce n'est chargée (`icon.fallbackToApi: false`), la CSP reste limitée à `'self'`. Un durcissement par nonce demanderait un middleware dédié. |
+| **CSP avec `'unsafe-inline'`** | Imposé par le script inline du payload SSR de Nuxt et les liaisons `:style` de Vue et le SVG animé. | Aucune ressource tierce n'est chargée (`icon.fallbackToApi: false`), la CSP reste limitée à `'self'`. Un durcissement par nonce demanderait un middleware dédié. |
 | **HSTS sans `includeSubDomains` ni `preload`** | Choix volontaire : `includeSubDomains` casserait tout sous-domaine servi en HTTP. | À ajouter après vérification que tous les sous-domaines sont en HTTPS. |
 | **Pas de CAPTCHA** | Le piège à bots et les quotas suffisent au volume actuel. | Ajouter un challenge (Turnstile / hCaptcha) si le spam persiste. |
