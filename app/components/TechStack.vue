@@ -1,42 +1,74 @@
 <template>
-  <section class="py-28">
-    <h2 class="text-2xl font-bold text-ink">Stack technique</h2>
-    <div class="relative mt-4 h-px w-full bg-zinc-200">
-      <div class="absolute inset-y-0 left-0 w-16 bg-accent-600" />
-    </div>
+  <section aria-labelledby="titre-stack">
+    <SectionTitle
+      index="05"
+      eyebrow="Stack"
+      lead="Des outils choisis pour durer et que je maîtrise en production. Pas d'auto-évaluation en pourcentage : les projets parlent pour eux."
+    >
+      <span id="titre-stack">Ce avec quoi je construis.</span>
+    </SectionTitle>
 
-    <!-- Grille compacte. Les anciennes barres d'auto-évaluation (90 %, 85 %…)
-         ont été retirées : une note qu'on s'attribue soi-même n'informe pas le
-         lecteur et se retourne contre l'auteur en entretien. -->
-    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <li
-        v-for="(tech, index) in technologies"
-        :key="tech.name"
-        v-motion
-        class="flex items-start gap-4 rounded-xl bg-shell p-5"
-        :initial="{ opacity: 0, y: 16 }"
-        :enter="{ opacity: 1, y: 0, transition: { delay: index * 80 } }"
+    <div class="mt-12 grid gap-6 md:grid-cols-2">
+      <div
+        v-for="group in groups"
+        :key="group.label"
+        class="reveal-scroll rounded-xl border border-line bg-surface p-6"
       >
-        <Icon :name="tech.icon" class="mt-0.5 h-8 w-8 shrink-0" />
-        <div>
-          <h3 class="font-semibold text-white">{{ tech.name }}</h3>
-          <p class="mt-1 font-mono text-xs leading-relaxed text-zinc-400">
-            {{ tech.description }}
-          </p>
-        </div>
-      </li>
-    </ul>
+        <h3 class="font-mono text-xs tracking-[0.2em] text-ink-muted uppercase">{{ group.label }}</h3>
+        <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
+          <li v-for="tech in group.items" :key="tech.name" class="flex items-center gap-3">
+            <Icon :name="tech.icon" class="h-6 w-6 shrink-0" :class="{ 'text-ink': tech.mono }" />
+            <span class="text-sm text-ink">{{ tech.name }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
   </section>
 </template>
 
-<script setup>
-const technologies = [
-  { name: 'Vue.js', icon: 'logos:vue', description: 'Interfaces réactives, composants réutilisables' },
-  { name: 'Nuxt', icon: 'logos:nuxt-icon', description: 'Rendu serveur, routage, API intégrée' },
-  { name: 'React Native', icon: 'logos:react', description: 'Applications iOS et Android multiplateformes' },
-  { name: 'TypeScript', icon: 'logos:typescript-icon', description: 'Typage statique, POO' },
-  { name: 'FastAPI', icon: 'simple-icons:fastapi', description: 'API Python asynchrones et documentées' },
-  { name: 'Tailwind CSS', icon: 'logos:tailwindcss-icon', description: 'Design system utilitaire' },
-  { name: 'Docker', icon: 'logos:docker-icon', description: 'Conteneurisation, pipelines CI/CD' },
+<script setup lang="ts">
+const groups = [
+  {
+    label: 'Interfaces',
+    items: [
+      { name: 'Vue.js', icon: 'logos:vue' },
+      { name: 'Nuxt', icon: 'logos:nuxt-icon' },
+      { name: 'TypeScript', icon: 'logos:typescript-icon' },
+      { name: 'React Native', icon: 'logos:react' },
+      { name: 'Tailwind CSS', icon: 'logos:tailwindcss-icon' },
+      { name: 'Vite', icon: 'logos:vitejs' },
+    ],
+  },
+  {
+    label: 'Serveur et données',
+    items: [
+      { name: 'Node.js', icon: 'logos:nodejs-icon' },
+      { name: 'Python', icon: 'logos:python' },
+      { name: 'FastAPI', icon: 'logos:fastapi-icon' },
+      { name: 'PostgreSQL', icon: 'logos:postgresql' },
+      { name: 'Redis', icon: 'logos:redis' },
+      { name: 'Zod', icon: 'logos:zod' },
+    ],
+  },
+  {
+    label: 'Infrastructure et sécurité',
+    items: [
+      { name: 'Docker', icon: 'logos:docker-icon' },
+      { name: 'Linux', icon: 'logos:linux-tux' },
+      { name: 'Nginx', icon: 'logos:nginx' },
+      { name: 'Coolify', icon: 'simple-icons:coolify' },
+      { name: 'CI/CD', icon: 'logos:github-actions' },
+    ],
+  },
+  {
+    label: 'IA et systèmes',
+    items: [
+      { name: 'Agents IA', icon: 'heroicons:cpu-chip' },
+      { name: 'API Claude', icon: 'simple-icons:anthropic' },
+      // Le logo officiel de Rust est noir : invisible sur fond sombre. Version
+      // monochrome (currentColor), teintée par la classe du composant.
+      { name: 'Rust', icon: 'simple-icons:rust', mono: true },
+    ],
+  },
 ]
 </script>

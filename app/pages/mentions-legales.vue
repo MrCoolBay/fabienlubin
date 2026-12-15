@@ -1,7 +1,7 @@
 <template>
-  <main class="min-h-screen px-4 pt-10">
-    <div class="container mx-auto max-w-3xl">
-      <PageHeader title="Mentions légales" module="legal" />
+  <main class="mx-auto max-w-3xl">
+    <div>
+      <PageHeader title="Mentions légales" path="legal" />
 
       <div class="space-y-10 leading-relaxed text-ink-soft">
         <section>
@@ -13,7 +13,7 @@
                 <a
                   v-if="row.mailto"
                   :href="`mailto:${row.value}`"
-                  class="text-accent-700 hover:underline"
+                  class="text-accent-400 hover:underline"
                 >{{ row.value }}</a>
                 <span v-else>{{ row.value }}</span>
               </dd>
@@ -26,7 +26,7 @@
               :href="`https://annuaire-entreprises.data.gouv.fr/entreprise/${SIREN}`"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-700 hover:underline"
+              class="text-accent-400 hover:underline"
             >l'annuaire des entreprises</a>, service public de la DINUM.
           </p>
         </section>
@@ -34,14 +34,23 @@
         <section>
           <h2 class="text-lg font-semibold text-ink">Hébergement</h2>
           <p class="mt-3">
-            Vercel Inc.<br>
-            440 N Barranca Ave #4133, Covina, CA 91723, États-Unis<br>
+            Le site est auto-hébergé par l'éditeur (plateforme Coolify) sur un
+            serveur loué auprès de :
+          </p>
+          <p class="mt-3">
+            Contabo GmbH<br>
+            Welfenstrasse 22, 81541 Munich, Allemagne<br>
+            Registre du commerce : AG München, HRB 180722<br>
             <a
-              href="https://vercel.com"
+              href="https://contabo.com/en/legal/impressum/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-700 hover:underline"
-            >vercel.com</a>
+              class="text-accent-400 hover:underline"
+            >contabo.com — mentions légales</a>
+          </p>
+          <p class="mt-3 text-sm">
+            Contabo ne publie pas de numéro de téléphone dans ses mentions
+            légales ; le contact passe par son site.
           </p>
         </section>
 
@@ -53,33 +62,52 @@
               href="https://github.com/MrCoolBay/newportfolio"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-700 hover:underline"
+              class="text-accent-400 hover:underline"
             >GitHub</a>. Cette licence ne couvre ni les contenus personnels ni les visuels
             des réalisations client, qui restent la propriété de leurs détenteurs
             respectifs et sont reproduits à titre de référence.
           </p>
         </section>
 
-        <section>
+        <section id="donnees">
           <h2 class="text-lg font-semibold text-ink">Données personnelles</h2>
           <p class="mt-3">
-            Le formulaire de contact transmet votre nom, votre adresse e-mail et votre
-            message par courrier électronique, dans le seul but de répondre à votre
-            demande. Ces données ne sont ni stockées en base, ni cédées à un tiers.
-            L'adresse IP de l'expéditeur est jointe au message pour permettre de
-            traiter les abus.
+            <strong class="text-ink">Formulaire de contact.</strong> Votre nom, votre
+            adresse e-mail et votre message sont transmis par courrier électronique,
+            dans le seul but de répondre à votre demande (base légale : mesures
+            précontractuelles prises à votre demande). Ils ne sont ni stockés en
+            base, ni cédés à un tiers. L'adresse IP de l'expéditeur est jointe au
+            message pour permettre de traiter les abus (intérêt légitime). Les
+            échanges sont conservés le temps nécessaire au suivi de la demande.
           </p>
           <p class="mt-3">
-            Vous pouvez demander l'accès, la rectification ou la suppression de ces
-            données à l'adresse ci-dessus.
+            <strong class="text-ink">Mesure d'audience.</strong> Le site utilise
+            Umami, un outil libre auto-hébergé par l'éditeur : aucune donnée n'est
+            transmise à un tiers. Il ne dépose aucun cookie et n'enregistre rien
+            sur votre appareil. Il produit des statistiques agrégées (pages vues,
+            provenance, type d'appareil, pays) ; l'adresse IP sert à déduire le pays
+            et n'est pas conservée en clair (intérêt légitime : améliorer le site).
+          </p>
+          <p class="mt-3">
+            Vous pouvez demander l'accès, la rectification, l'effacement de vos
+            données ou vous opposer à leur traitement à l'adresse ci-dessus, et
+            introduire une réclamation auprès de la
+            <a
+              href="https://www.cnil.fr/fr/adresser-une-plainte"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-accent-400 hover:underline"
+            >CNIL</a>.
           </p>
         </section>
 
         <section>
-          <h2 class="text-lg font-semibold text-ink">Cookies</h2>
+          <h2 class="text-lg font-semibold text-ink">Cookies et stockage local</h2>
           <p class="mt-3">
-            Ce site ne dépose aucun cookie et n'utilise aucun outil de mesure
-            d'audience ou de suivi publicitaire.
+            Ce site ne dépose aucun cookie et n'écrit rien dans le stockage de
+            votre navigateur. Aucun outil publicitaire ni de suivi entre sites
+            n'est utilisé, et aucune ressource n'est chargée depuis un domaine
+            tiers.
           </p>
         </section>
       </div>
@@ -91,7 +119,7 @@
 // Page légale : sans intérêt pour l'indexation, mais elle doit rester atteignable.
 useSeoMeta({
   title: 'Mentions légales',
-  description: 'Mentions légales du site fabienlubin.fr : éditeur, hébergement, licence et traitement des données.',
+  description: 'Mentions légales de fabienlubin.fr : éditeur, hébergement chez Contabo, licence, données personnelles et mesure d\'audience sans cookie.',
   robots: 'noindex, follow',
 })
 

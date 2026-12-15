@@ -1,71 +1,44 @@
 <template>
-  <article
-    v-motion
-    class="flex h-full flex-col overflow-hidden rounded-xl bg-shell"
-    :initial="{ opacity: 0, y: 20 }"
-    :enter="{ opacity: 1, y: 0, transition: { delay } }"
-  >
-    <!-- Barre de fenêtre : identité visuelle du site -->
-    <div class="flex items-center gap-2 bg-shell-bar px-4 py-3">
-      <span class="h-3 w-3 rounded-full bg-red-500" />
-      <span class="h-3 w-3 rounded-full bg-yellow-500" />
-      <span class="h-3 w-3 rounded-full bg-green-500" />
-      <span class="ml-2 font-mono text-sm text-zinc-400">{{ domain }}</span>
+  <article class="group relative flex h-full flex-col rounded-xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-accent-400/60">
+    <div class="flex items-center justify-between gap-4 font-mono text-xs">
+      <span class="min-w-0 text-ink-muted">{{ project.kind }}</span>
+      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2 py-0.5 whitespace-nowrap text-ink-soft">
+        <span class="h-1.5 w-1.5 rounded-full" :class="project.status === 'En ligne' ? 'bg-success' : 'bg-accent-400'" />
+        {{ project.status }}
+      </span>
     </div>
 
-    <div v-if="image" class="relative aspect-video overflow-hidden">
-      <img
-        :src="image"
-        :alt="`Aperçu du site ${title}`"
-        loading="lazy"
-        class="h-full w-full object-cover"
+    <h3 class="mt-5 text-2xl font-semibold">
+      <!-- Lien étiré : toute la carte est cliquable, un seul lien annoncé. -->
+      <NuxtLink
+        :to="`/projects/${project.slug}`"
+        class="after:absolute after:inset-0 after:rounded-xl"
+        :data-umami-event="`projet-${project.slug}`"
       >
-      <div class="absolute inset-0 bg-linear-to-t from-shell to-transparent opacity-60" />
-    </div>
+        {{ project.name }}
+      </NuxtLink>
+    </h3>
+    <p class="mt-3 grow leading-relaxed">{{ project.tagline }}</p>
 
-    <div class="flex grow flex-col gap-5 p-6">
-      <div>
-        <h2 class="text-lg font-semibold text-white">{{ title }}</h2>
-        <p class="mt-1 font-mono text-xs tracking-wide text-accent-400 uppercase">{{ type }}</p>
-      </div>
-
-      <p class="leading-relaxed text-zinc-400">{{ description }}</p>
-
-      <ul class="flex flex-wrap gap-2">
-        <li
-          v-for="tech in stack"
-          :key="tech"
-          class="rounded-sm border border-zinc-700 px-2 py-1 font-mono text-xs text-zinc-300"
-        >
-          {{ tech }}
-        </li>
-      </ul>
-
-      <a
-        v-if="href"
-        :href="href"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-auto inline-flex items-center gap-2 font-mono text-sm text-accent-400 transition-colors hover:text-accent-300"
+    <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+      <li
+        v-for="tech in project.stack.slice(0, 5)"
+        :key="tech"
+        class="rounded-sm border border-line bg-surface-2 px-2 py-1 font-mono text-xs text-ink-soft"
       >
-        <span>{{ linkLabel }}</span>
-        <Icon name="heroicons:arrow-up-right" class="h-4 w-4" />
-      </a>
-    </div>
+        {{ tech }}
+      </li>
+    </ul>
+
+    <p class="mt-6 inline-flex items-center gap-2 font-mono text-sm text-accent-400">
+      Étude de cas
+      <Icon name="heroicons:arrow-right" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+    </p>
   </article>
 </template>
 
-<script setup>
-defineProps({
-  title: { type: String, required: true },
-  /** Nature de la mission — sert à distinguer le client du projet personnel. */
-  type: { type: String, required: true },
-  domain: { type: String, required: true },
-  description: { type: String, required: true },
-  stack: { type: Array, default: () => [] },
-  image: { type: String, default: '' },
-  href: { type: String, default: '' },
-  linkLabel: { type: String, default: 'Visiter le site' },
-  delay: { type: Number, default: 0 },
-})
+<script setup lang="ts">
+import type { Project } from '~/data/projects'
+
+defineProps<{ project: Project }>()
 </script>

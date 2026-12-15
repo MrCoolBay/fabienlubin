@@ -1,36 +1,16 @@
 <template>
-  <main class="flex min-h-screen items-center justify-center px-4">
-    <div class="w-full max-w-2xl">
-      <div
-        v-motion
-        class="overflow-hidden rounded-xl bg-shell shadow-2xl"
-        :initial="{ opacity: 0, y: 20 }"
-        :enter="{ opacity: 1, y: 0 }"
-      >
-        <div class="flex items-center gap-2 bg-shell-bar px-4 py-3">
-          <button
-            type="button"
-            aria-label="Retour à l'accueil"
-            class="h-3 w-3 cursor-pointer rounded-full bg-red-500 transition-colors hover:bg-red-600"
-            @click="handleError"
-          />
-          <span class="h-3 w-3 rounded-full bg-yellow-500" />
-          <span class="h-3 w-3 rounded-full bg-green-500" />
-          <span class="ml-2 font-mono text-sm text-zinc-400">error.ts</span>
-        </div>
+  <NuxtLayout>
+    <main class="mx-auto grid grid-cols-1 max-w-5xl items-center gap-12 py-10 lg:grid-cols-[1fr_1fr]">
+      <div class="reveal">
+        <p class="font-mono text-sm text-ink-muted"><span class="text-signal-400">~/</span>{{ error.statusCode }}</p>
+        <h1 class="mt-4 font-mono text-7xl font-bold text-accent-400">{{ error.statusCode }}</h1>
+        <p class="mt-6 font-mono text-sm">
+          <span class="text-danger">throw new</span>
+          <span class="text-accent-400"> Error</span>(<span class="text-success">{{ message }}</span>)
+        </p>
+        <p class="mt-6 max-w-md text-lg leading-relaxed">{{ description }}</p>
 
-        <div class="space-y-6 p-8 font-mono">
-          <p class="text-sm">
-            <span class="text-red-400">throw new</span>
-            <span class="text-accent-400"> Error</span><span class="text-zinc-500">(</span><span class="text-emerald-400">{{ message }}</span><span class="text-zinc-500">)</span>
-          </p>
-
-          <p class="text-7xl leading-none font-bold text-accent-500">
-            {{ error.statusCode }}
-          </p>
-
-          <p class="leading-relaxed text-zinc-400">{{ description }}</p>
-
+        <div class="mt-9 flex flex-wrap gap-3">
           <!--
             Un simple <NuxtLink to="/"> ne suffit pas : tant que `clearError()`
             n'a pas été appelé, Nuxt reste sur la page d'erreur. Le `href` est
@@ -39,15 +19,39 @@
           -->
           <NuxtLink
             to="/"
-            class="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 text-sm text-zinc-300 transition-colors hover:border-accent-600 hover:text-accent-400"
-            @click.prevent="handleError"
+            class="inline-flex items-center gap-2 rounded-lg bg-accent-400 px-5 py-3 font-mono text-sm font-medium text-canvas hover:bg-accent-300"
+            @click.prevent="goTo('/')"
           >
-            <span>cd /home</span>
+            cd ~
+          </NuxtLink>
+          <NuxtLink
+            to="/projects"
+            class="inline-flex items-center gap-2 rounded-lg border border-line-strong px-5 py-3 font-mono text-sm text-ink hover:border-accent-400 hover:text-accent-400"
+            @click.prevent="goTo('/projects')"
+          >
+            ls ~/projects
           </NuxtLink>
         </div>
       </div>
-    </div>
-  </main>
+
+      <!-- Easter egg : en attendant de retrouver son chemin, une partie de Snake. -->
+      <div class="reveal" style="--delay: 120ms">
+        <AppWindow title="snake.ts — les flèches pour jouer">
+          <SnakeGame v-if="playing" />
+          <div v-else class="flex aspect-square max-h-[400px] w-full items-center justify-center bg-canvas">
+            <button
+              type="button"
+              class="rounded-lg border border-line-strong px-5 py-3 font-mono text-sm text-ink hover:border-accent-400 hover:text-accent-400"
+              data-umami-event="snake"
+              @click="playing = true"
+            >
+              ./snake --start
+            </button>
+          </div>
+        </AppWindow>
+      </div>
+    </main>
+  </NuxtLayout>
 </template>
 
 <script setup>
@@ -60,19 +64,22 @@ const props = defineProps({
  * détails internes au serveur et ne doit jamais être rendu tel quel.
  */
 const MESSAGES = {
-  404: "'Page not found: the requested resource could not be located'",
-  403: "'Forbidden: you don\\'t have permission to access this resource'",
-  500: "'Internal Server Error: something went wrong on our end'",
+  404: '\'page not found\'',
+  403: '\'forbidden\'',
+  500: '\'internal server error\'',
 }
 
 const DESCRIPTIONS = {
-  404: "La page que vous recherchez n'existe pas ou a été déplacée.",
-  403: "Vous n'avez pas les permissions nécessaires pour accéder à cette ressource.",
-  500: 'Une erreur est survenue sur le serveur. Veuillez réessayer ultérieurement.',
+  404: 'Cette page n\'existe pas ou a été déplacée.',
+  403: 'Vous n\'avez pas les permissions nécessaires pour accéder à cette ressource.',
+  500: 'Une erreur est survenue sur le serveur. Merci de réessayer dans un instant.',
 }
 
-const message = computed(() => MESSAGES[props.error.statusCode] ?? "'An unexpected error occurred'")
-const description = computed(() => DESCRIPTIONS[props.error.statusCode] ?? "Une erreur inattendue s'est produite.")
+const message = computed(() => MESSAGES[props.error.statusCode] ?? '\'unexpected error\'')
+const description = computed(() => DESCRIPTIONS[props.error.statusCode] ?? 'Une erreur inattendue s\'est produite.')
 
-const handleError = () => clearError({ redirect: '/' })
+useSeoMeta({ title: () => `Erreur ${props.error.statusCode}`, robots: 'noindex, follow' })
+
+const playing = ref(false)
+const goTo = path => clearError({ redirect: path })
 </script>

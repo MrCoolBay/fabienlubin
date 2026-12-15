@@ -1,36 +1,169 @@
 @import "tailwindcss";
 
-/* Seul plugin réellement utilisé : il normalise le rendu des champs du
-   formulaire de contact. `typography` et `aspect-ratio` ont été retirés
-   (aucune classe `prose` dans le projet, `aspect-*` est natif en Tailwind 4). */
+/* Polices auto-hébergées (OFL 1.1) : servies depuis notre origine, donc
+   compatibles avec la CSP `font-src 'self'`, sans requête vers un CDN. */
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Normalise le rendu des champs du formulaire de contact. */
 @plugin "@tailwindcss/forms";
 
 /**
- * Jetons de la charte — point d'entrée unique.
+ * Charte v3 — « salle de contrôle ».
  *
- * `accent` est défini ici et nulle part ailleurs : changer la couleur
- * d'accentuation du site est une modification d'une ligne. Le violet précédent
- * était éparpillé sur 31 occurrences dans les composants, ce qui rendait tout
- * changement de charte pénible et incomplet.
+ * Point d'entrée unique des couleurs : aucun composant n'écrit de couleur
+ * Tailwind brute (`zinc-*`, `amber-*`) ni d'hexadécimal. Changer la charte est
+ * une modification de ce bloc, et seulement de ce bloc.
  *
- * Utilisation : text-accent-700 pour du texte courant sur fond clair
- * (accent-600 n'atteint que 3,19:1 sur blanc), accent-400/500 sur les fonds
- * sombres, accent-600 réservé aux aplats, icônes et gros titres.
+ * Contrastes mesurés (WCAG 2.2, seuil AA texte courant 4,5:1) :
+ *
+ *   texte \ fond     canvas   surface  surface-2
+ *   ink              16,97    15,87    14,83
+ *   ink-soft          9,24     8,65     8,08
+ *   ink-muted         6,45     6,04     5,64
+ *   accent-400       11,72    10,97    10,24
+ *   signal-400       10,83    10,13     9,46
+ *
+ * Libellé `canvas` sur aplat `accent-400` (boutons) : 11,72:1.
+ * `line` est décoratif (séparateurs) ; les bordures de champs, qui délimitent
+ * un composant d'interface, utilisent `line-strong` (≥ 3:1, WCAG 1.4.11).
  */
 @theme {
-  --color-accent-300: var(--color-amber-300);
-  --color-accent-400: var(--color-amber-400);
-  --color-accent-500: var(--color-amber-500);
-  --color-accent-600: var(--color-amber-600);
-  --color-accent-700: var(--color-amber-700);
-  --color-accent-800: var(--color-amber-800);
+  /* Fonds, du plus profond au plus proche. */
+  --color-canvas: #0a0c10;
+  --color-surface: #11151b;
+  --color-surface-2: #171c24;
 
-  /* Encre des titres et du corps de texte : graphite, pas gris bleuté. */
-  --color-ink: var(--color-zinc-900);
-  --color-ink-soft: var(--color-zinc-600);
-  --color-ink-muted: var(--color-zinc-500);
+  /* Filets. */
+  --color-line: #232a35;
+  --color-line-strong: #5b6678;
 
-  /* Fond des blocs « terminal », identité visuelle du site. */
-  --color-shell: #1e1e1e;
-  --color-shell-bar: #1a1a1a;
+  /* Encre. */
+  --color-ink: #eceff3;
+  --color-ink-soft: #aab3c0;
+  --color-ink-muted: #8a95a5;
+
+  /* Accent de marque : l'ambre, conservé depuis la v2. */
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+
+  /* Signal : la couleur de la donnée qui circule (graphes, flux, états). */
+  --color-signal-300: #67e8f9;
+  --color-signal-400: #22d3ee;
+  --color-signal-500: #06b6d4;
+
+  /* Pastilles de fenêtre et états. */
+  --color-dot-red: #ff5f57;
+  --color-dot-amber: #febc2e;
+  --color-dot-green: #28c840;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--font-sans);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-blink: blink 1.1s steps(1) infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 55%, transparent); }
+    50% { box-shadow: 0 0 0 6px transparent; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-soft);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background-color: var(--color-accent-400);
+    color: var(--color-canvas);
+  }
+
+  /* Le preflight v4 ne met plus de curseur main sur les boutons. */
+  button:not(:disabled) { cursor: pointer; }
+
+  /* Anneau de focus visible et homogène, sur tous les éléments interactifs. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-400);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Trame de fond « papier millimétré », très discrète. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Apparition au chargement. Le contenu est rendu visible côté serveur : seule
+     l'animation dépend du navigateur, jamais la lisibilité (LCP, crawlers). */
+  .reveal {
+    animation: var(--animate-rise);
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Mouvement au défilement, en amélioration progressive.
+     JAMAIS d'opacité ici : avec une timeline de défilement, un élément pas
+     encore « entré » dans l'écran resterait invisible pour tout ce qui ne
+     défile pas (capture pleine page, aperçu de lien, agent qui lit l'écran).
+     Constaté en v3 : la moitié de l'accueil sortait vide en capture. */
+  @supports (animation-timeline: view()) {
+    .reveal-scroll {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+
+  @keyframes drift {
+    from { transform: translateY(18px); }
+    to { transform: none; }
+  }
+}
+
+/* Le mouvement est décoratif : il disparaît si l'utilisateur le demande. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
